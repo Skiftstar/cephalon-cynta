@@ -1,0 +1,15 @@
+@import "./base.css";
+@import "tailwindcss";
+@source inline("text-{done,not_owned,unknown,unfinished}");
+@source inline("bg-{done,not_owned,unknown,unfinished}");
+
+@theme {
+  --color-abyss-bg: #0d121a;
+
+  --color-muted: #8794ab;
+
+  --color-done: #2ee6c5;
+  --color-not_owned: #5a6680;
+  --color-unfinished: #ffb020;
+  --color-unknown: #3c475c;
+}

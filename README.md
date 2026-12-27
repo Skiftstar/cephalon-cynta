@@ -1,24 +1,28 @@
 # AI Usage
+
 > [!WARNING]
-> The Scanners and the Webpage is currently written by Claude, as well as the data pull from https://github.com/wfcd/warframe-items. The Go backend is written by me (with exception of above mentioned wfdata pull), I'm working on making an own version of the webpage myself as well in Next.JS or Vue (not decided yet lol)
+> The Scanners and the Webpage is currently written by Claude, as well as the data pull from https://github.com/wfcd/warframe-items. The Go backend is written by me (with exception of above mentioned wfdata pull), I'm working on making an own version of the webpage myself as well in Vue
 
 The scanners will probably mostly stay written by Claude, I'll clean them up a bit and that'll be it. While I hate AI Usage, I don't think I could've made the scanners properly without Claude constantly analyzing screenshots for errors and finetuning the OCR
 
 # What is this?
+
 This Repo gives you a few tools:
+
 - A handful of scanners that:
-   - Scan your profile for Mastered Weapons/Warframe/etc
-   - Scan your Prime parts to give you a list of completed Sets
-   - Scan your weapons tab in the inventory to give you a list of weapons you mastered, but are gone from your inventory now (to find items you sold at some point)
+  - Scan your profile for Mastered Weapons/Warframe/etc
+  - Scan your Prime parts to give you a list of completed Sets
+  - Scan your weapons tab in the inventory to give you a list of weapons you mastered, but are gone from your inventory now (to find items you sold at some point)
 - A backend + webpage displaying the information, where you can:
-   - Find information about items (droptables, etc)
-   - Mark items for your priority wishlist
-   - Filter based on Type, Not Mastered, etc
-   - Add Builds and Notes to Items
+  - Find information about items (droptables, etc)
+  - Mark items for your priority wishlist
+  - Filter based on Type, Not Mastered, etc
+  - Add Builds and Notes to Items
 
 Years ago I made something similiar as a discord bot, you can still find it in the `discord-bot` branch, but I felt like I needed something more easy to use for myself, so I made this instead.
 
 # Rest of Readme by AI
+
 Explanation of how to set up the scanners, etc is by Claude.
 
 # Warframe Equipment Scanner
@@ -43,8 +47,8 @@ On first run the list of masterable item names is downloaded from api.warframest
 `item_names.json` (refresh with `--update-names`). OCR results are snapped to these names, which fixes
 misreads of the faint greyed-out tiles. Names not in the list (e.g. Amps) are kept as read.
 
-**KDE prompt:** the first time xdotool scrolls, Plasma shows *"xdotool is asking to control input
-devices"* — click **Always allow**, otherwise the first scroll is blocked and the popup covers tiles.
+**KDE prompt:** the first time xdotool scrolls, Plasma shows _"xdotool is asking to control input
+devices"_ — click **Always allow**, otherwise the first scroll is blocked and the popup covers tiles.
 
 ## Usage
 
