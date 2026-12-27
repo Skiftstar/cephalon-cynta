@@ -2,6 +2,7 @@ package config
 
 // TIL this is a shorthand version to write 20 Megabytes lol
 const MAX_UPLOAD = 20 << 20
+
 const DATA_ROOT = "../data"
 const WEB_ROOT = "../web"
 
