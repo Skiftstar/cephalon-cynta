@@ -1,8 +1,6 @@
 # AI Usage
 > [!WARNING]
-> The Scanners and the Webpage is currently written by Claude, as well as the data pull from https://github.com/wfcd/warframe-items
-
-> The Go backend is written by me (with exception of above mentioned wfdata pull), I'm working on making an own version of the webpage myself as well in Next.JS or Vue (not decided yet lol)
+> The Scanners and the Webpage is currently written by Claude, as well as the data pull from https://github.com/wfcd/warframe-items. The Go backend is written by me (with exception of above mentioned wfdata pull), I'm working on making an own version of the webpage myself as well in Next.JS or Vue (not decided yet lol)
 
 The scanners will probably mostly stay written by Claude, I'll clean them up a bit and that'll be it. While I hate AI Usage, I don't think I could've made the scanners properly without Claude constantly analyzing screenshots for errors and finetuning the OCR
 
