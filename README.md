@@ -96,7 +96,7 @@ Needs Go 1.27+. One command starts the backend, which also serves the page:
 
 The Go backend lives in `backend/` (chi router) and only listens on 127.0.0.1. `run.sh` starts it from
 inside `backend/`, because its data paths (`../data`, `../web`, `../output`) are relative to that folder;
-run `go run .` from there if you start it by hand. The old Python server is kept in `old/` for reference.
+run `go run .` from there if you start it by hand.
 
 - **Item data** from [WFCD/warframe-items](https://github.com/WFCD/warframe-items) is cached in `data/items.json`
   together with each item's own picture in `data/img/` (no component/resource images). On a fresh checkout,
