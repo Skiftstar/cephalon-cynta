@@ -28,16 +28,6 @@ import (
 	"time"
 )
 
-const (
-	repo         = "WFCD/warframe-items"
-	rawBase      = "https://raw.githubusercontent.com/" + repo + "/master/data"
-	userAgent    = "warframe-inventory-local"
-	jsonTimeout  = 5 * time.Minute // whole request, including the body
-	imageTimeout = time.Minute
-	imageWorkers = 8
-	timeLayout   = "2006-01-02T15:04:05"
-)
-
 var (
 	itemFiles = []string{"Warframes", "Primary", "Secondary", "Melee", "Arch-Gun", "Arch-Melee",
 		"Archwing", "Pets", "Sentinels", "SentinelWeapons", "Misc"}
@@ -104,7 +94,7 @@ type Fetcher struct {
 // New uses root/data and root/output, like the Python version.
 func New(root string) *Fetcher {
 	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.MaxIdleConnsPerHost = imageWorkers
+	t.MaxIdleConnsPerHost = IMAGE_WORKERS
 	return &Fetcher{
 		DataDir:   filepath.Join(root, "data"),
 		OutputDir: filepath.Join(root, "output"),
@@ -123,7 +113,7 @@ func (f *Fetcher) get(ctx context.Context, u string, timeout time.Duration) ([]b
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", userAgent)
+	req.Header.Set("User-Agent", USER_AGENT)
 	resp, err := f.Client.Do(req)
 	if err != nil {
 		return nil, err
@@ -136,7 +126,7 @@ func (f *Fetcher) get(ctx context.Context, u string, timeout time.Duration) ([]b
 }
 
 func (f *Fetcher) getJSON(ctx context.Context, u string, v any) error {
-	b, err := f.get(ctx, u, jsonTimeout)
+	b, err := f.get(ctx, u, JSON_TIMEOUT)
 	if err != nil {
 		return err
 	}
@@ -148,7 +138,7 @@ func (f *Fetcher) getJSON(ctx context.Context, u string, v any) error {
 
 func (f *Fetcher) getItems(ctx context.Context, file string) ([]*rawItem, error) {
 	var items []*rawItem
-	err := f.getJSON(ctx, rawBase+"/json/"+file+".json", &items)
+	err := f.getJSON(ctx, RAW_BASE+"/json/"+file+".json", &items)
 	return items, err
 }
 
@@ -478,7 +468,7 @@ func (f *Fetcher) downloadImages(ctx context.Context, items []Item, p *Progress,
 		errs []string
 		jobs = make(chan string)
 	)
-	for range imageWorkers {
+	for range IMAGE_WORKERS {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -505,7 +495,7 @@ func (f *Fetcher) imagePath(name string) string {
 }
 
 func (f *Fetcher) fetchImage(ctx context.Context, name string) error {
-	b, err := f.get(ctx, rawBase+"/img/"+url.PathEscape(name), imageTimeout)
+	b, err := f.get(ctx, RAW_BASE+"/img/"+url.PathEscape(name), IMAGE_TIMEOUT)
 	if err != nil {
 		return err
 	}
@@ -540,7 +530,7 @@ func (f *Fetcher) Refresh(ctx context.Context, p *Progress, forceImages bool) er
 
 func (f *Fetcher) run(ctx context.Context, p *Progress, forceImages bool) error {
 	message, imgErrs, err := f.refresh(ctx, p, forceImages)
-	now := time.Now().Format(timeLayout)
+	now := time.Now().Format(TIME_LAYOUT)
 	p.update(func(s *State) {
 		s.Running, s.FinishedAt = false, &now
 		if err != nil {
@@ -557,7 +547,7 @@ func (f *Fetcher) refresh(ctx context.Context, p *Progress, forceImages bool) (s
 		SHA *string `json:"sha"`
 	}
 	// rate limit etc. is not fatal: the commit is then null in meta.json
-	_ = f.getJSON(ctx, "https://api.github.com/repos/"+repo+"/commits/master", &commit)
+	_ = f.getJSON(ctx, "https://api.github.com/repos/"+REPO+"/commits/master", &commit)
 
 	items, relics, err := f.buildItems(ctx, p)
 	if err != nil {
@@ -576,7 +566,7 @@ func (f *Fetcher) refresh(ctx context.Context, p *Progress, forceImages bool) (s
 		return "", nil, err
 	}
 	b, err = encodeJSON(Meta{
-		FetchedAt: time.Now().Format(timeLayout), Source: repo, Commit: commit.SHA,
+		FetchedAt: time.Now().Format(TIME_LAYOUT), Source: REPO, Commit: commit.SHA,
 		Items: len(items), Relics: relics, ImageErrors: len(imgErrs),
 	}, "  ")
 	if err != nil {
