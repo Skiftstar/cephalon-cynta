@@ -3,7 +3,10 @@ import { api } from "@/util/api";
 import { onMounted, ref, watch } from "vue";
 import InventoryListItem from "./InventoryListItem/InventoryListItem.vue";
 
-// type User = { id: number; name: string; email: string }
+const props = defineProps<{
+  activeStatusFilters: string[];
+  searchQuery: string;
+}>();
 
 const inv = ref<any | null>(null);
 const error = ref<string | null>(null);
@@ -67,8 +70,16 @@ function blankEntry() {
 
   <div
     v-else
-    class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2 py-2 px-4"
+    class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2 px-4 py-2"
   >
-    <InventoryListItem v-for="item in inv" :key="item.name" :item="item" />
+    <InventoryListItem
+      v-for="item in inv.filter(
+        (i: any) =>
+          activeStatusFilters.includes(i.inv.status) &&
+          i.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      )"
+      :key="item.name"
+      :item="item"
+    />
   </div>
 </template>

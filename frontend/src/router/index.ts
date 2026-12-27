@@ -6,7 +6,7 @@ const router = createRouter({
     {
       path: "/inventory",
       name: "inventory",
-      component: () => import("../components/InventoryList/InventoryList.vue"),
+      component: () => import("../views/InventoryView.vue"),
     },
   ],
 });

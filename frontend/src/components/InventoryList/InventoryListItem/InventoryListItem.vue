@@ -11,12 +11,12 @@ const statusClass = computed(() => `text-${props.item.inv.status}`);
 </script>
 
 <template>
-  <div class="border border-[#1a2345] bg-abyss-bg rounded">
-    <div class="border-b border-gray-700 flex justify-center">
+  <div class="border-outline bg-abyss-bg rounded border">
+    <div class="flex justify-center border-b border-gray-700">
       <img :src="imgUrl" :alt="item.name" class="max-w-[84%] p-3" />
     </div>
     <div class="p-1">
-      <div class="flex flex-col gap-0.2">
+      <div class="gap-0.2 flex flex-col">
         <span class="font-extrabold">{{ item.name }}</span>
         <span class="text-muted">{{ item.type || item.category }}</span>
       </div>

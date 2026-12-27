@@ -8,6 +8,9 @@
 
   --color-muted: #8794ab;
 
+  --color-outline: #1a2345;
+  --color-selected-border: #31466a;
+
   --color-done: #2ee6c5;
   --color-not_owned: #5a6680;
   --color-unfinished: #ffb020;
