@@ -1,0 +1,77 @@
+/* Abyss — Void's near-black surfaces with a blue/aqua active state.
+ * Same structure as void.css; lines are tinted slightly blue to match the accent.
+ * Only overrides color tokens from style.css. Selected via <html data-theme="abyss">. */
+:root[data-theme="abyss"] {
+  --abyss-0: #030406;        /* page */
+  --abyss-1: #040507;        /* bars, drawer */
+  --abyss-2: #06070a;        /* idle control */
+  --abyss-3: #0d121a;        /* tag-bg / cards */
+  --abyss-4: #111a26;        /* raised / hover */
+  --abyss-line: #1a2434;
+  --abyss-line-2: #212d40;
+  --abyss-line-3: #27364d;
+  --abyss-line-4: #31466a;
+  --abyss-text: #e2e8f0;
+  --abyss-active: #22c5f0;   /* aqua-blue */
+  --abyss-active-hi: #5ee0ff;
+
+  /* surfaces & text */
+  --bg: var(--abyss-0);
+  --bg-2: var(--abyss-1);
+  --panel: var(--abyss-3);
+  --panel-2: var(--abyss-4);
+  --line: var(--abyss-line-2);
+  --text: var(--abyss-text);
+  --muted: #8794ab;
+  --accent: var(--abyss-active);
+  --accent-2: var(--abyss-active-hi);
+  --on-accent: var(--abyss-0);
+  --tag-bg: var(--abyss-3);
+
+  /* status */
+  --done: #2ee6c5;           /* aqua-teal, distinct from the blue accent */
+  --unfinished: #ffb020;
+  --not-owned: #5a6680;
+  --unknown: #3c475c;
+  --danger: #ff4d6a;
+  --vaulted: #ff6b8b;
+  --available: #22c5f0;
+
+  /* drop rarity: bronze / silver / gold */
+  --bronze: #d9894a;
+  --silver: #c3ccd9;
+  --gold: #ffd24d;
+  --legendary: #c084fc;
+
+  /* wishlist priority */
+  --prio-low: #6b8cff;
+  --prio-med: #ffb020;
+  --prio-high: #ff4d6a;
+
+  /* build tiers */
+  --tag-sp: #ff8a3d;
+  --tag-icebind: #b3ecff;    /* pale ice so it doesn't blend with the accent */
+  --tag-levelcap: #c084fc;
+
+  --shadow: 0 2px 10px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+:root[data-theme="abyss"] .btn:not(.primary),
+:root[data-theme="abyss"] .chip:not(.on),
+:root[data-theme="abyss"] .seg button:not(.on),
+:root[data-theme="abyss"] .want button:not(.on),
+:root[data-theme="abyss"] .tt:not(.on):not(.top),
+:root[data-theme="abyss"] .statusbar > .opt:not(.on) { background: var(--abyss-2); }
+:root[data-theme="abyss"] .btn:not(.primary):hover,
+:root[data-theme="abyss"] .chip:not(.on):hover,
+:root[data-theme="abyss"] .want button:not(.on):hover,
+:root[data-theme="abyss"] .tt:not(.on):not(.top):hover,
+:root[data-theme="abyss"] .statusbar > .opt:not(.on):hover { background: var(--abyss-4); }
+:root[data-theme="abyss"] .btn:hover,
+:root[data-theme="abyss"] .card:hover,
+:root[data-theme="abyss"] .search:focus-within { border-color: var(--abyss-line-4); }
+:root[data-theme="abyss"] .card { border-color: var(--abyss-line); }
+:root[data-theme="abyss"] .statusbar > .opt.on.s-done { border-color: #6ff5dc; }
+:root[data-theme="abyss"] .btn.primary { border-color: var(--abyss-active-hi); }
+:root[data-theme="abyss"] { scrollbar-color: var(--abyss-line-4) var(--abyss-1); }

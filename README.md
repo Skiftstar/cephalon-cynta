@@ -1,51 +1,113 @@
-# wf-itemtracker-bot
+# AI Usage
+> [!WARNING]
+> The Scanners and the Webpage is currently written by Claude, as well as the data pull from https://github.com/wfcd/warframe-items
 
-Hej! This bot is designed to track your item progress in Warframe, while providing some useful utilities like drop infos and a list of remaining required metarials.
-The bot is designed to for one person on a seperate Server. There isn't support for multiple people on a single Server yet!
+> The Go backend is written by me (with exception of above mentioned wfdata pull), I'm working on making an own version of the webpage myself as well in Next.JS or Vue (not decided yet lol)
 
-It collects all the data from the API provided by [warframe-status](https://github.com/wfcd/warframe-status)
+The scanners will probably mostly stay written by Claude, I'll clean them up a bit and that'll be it. While I hate AI Usage, I don't think I could've made the scanners properly without Claude constantly analyzing screenshots for errors and finetuning the OCR
 
-## Disclaimer
+# What is this?
+This Repo gives you a few tools:
+- A handful of scanners that:
+   - Scan your profile for Mastered Weapons/Warframe/etc
+   - Scan your Prime parts to give you a list of completed Sets
+   - Scan your weapons tab in the inventory to give you a list of weapons you mastered, but are gone from your inventory now (to find items you sold at some point)
+- A backend + webpage displaying the information, where you can:
+   - Find information about items (droptables, etc)
+   - Mark items for your priority wishlist
+   - Filter based on Type, Not Mastered, etc
+   - Add Builds and Notes to Items
 
-If items are missing when they are freshly released, the Warframe-Status API might not have included them yet, so my application might not display them!
+Years ago I made something similiar as a discord bot, you can still find it in the `discord-bot` branch, but I felt like I needed something more easy to use for myself, so I made this instead.
 
-## Requirements
+# Rest of Readme by AI
+Explanation of how to set up the scanners, etc is by Claude.
 
-- [Node.JS 18 LTS or later](https://nodejs.org/en)
+# Warframe Equipment Scanner
 
-## Getting Started
+Scrolls through the Warframe equipment grid, OCRs every tile and writes:
 
-1. Fork this Repo/Download the code (forking will allow automatic github backups)
-2. If you have forked, clone your repo locally (if you downloaded, skip this)
-3. [Create an application on Discord](https://discord.com/developers/applications)
-4. Copy the application ID and set it in config/clientConfig.json
-5. Click on `Bot`
-6. Reset the Token, copy the new one and set it in config/clientConfig.json
-7. Click on `OAuth2` then on `URL Generator`
-8. Select `bot` and `applications.command`
-9. Give the bot permissions, I recommend `Send Messages`, `Manage Channels`, `Manage Messages`, `Embed Links`
-10. Copy the link, paste it into your Browser and add the bot to your server
-11. run `npm i` in the root directory of the bot
-12. run the bot with `node start.js`
-13. Execute the `/init` command on the discord Server, which will lead to the bot creating a category and channels for the item-tracking
-14. You're good to go!
+- `output/done.json` – tiles showing **MAX RANK**
+- `output/unfinished.json` – owned, not max rank
+- `output/not_owned.json` – greyed-out tiles
 
-## Features
+## Setup (KDE Wayland)
 
-Items can be labeled as 'crafted' with `/crafted` and removed with `/uncraft`. Labeling them as crafted removes them from ressource calculations and flags them in the embeds.
+```sh
+python3 -m venv --system-site-packages .venv   # system PyQt6 is used for region selection
+.venv/bin/pip install -r requirements.txt
+```
 
-Items can be set as 'done' with `/done` and added back with `/undone`. Setting them as done removes them from ressource calculations and from the embeds.
+Needs `spectacle`, `xdotool` and `tesseract`. English OCR data is loaded from `./tessdata/eng.traineddata`
+(or install `tesseract-data-eng` system-wide).
 
-Information about a single item can be seen with the `/iteminfo` command.
+On first run the list of masterable item names is downloaded from api.warframestat.us into
+`item_names.json` (refresh with `--update-names`). OCR results are snapped to these names, which fixes
+misreads of the faint greyed-out tiles. Names not in the list (e.g. Amps) are kept as read.
 
-`/ingredients` returns a list of missing ingredients (might not be totally accurate, if items with complex (multiple sub crafts) crafting recipes are included).
+**KDE prompt:** the first time xdotool scrolls, Plasma shows *"xdotool is asking to control input
+devices"* — click **Always allow**, otherwise the first scroll is blocked and the popup covers tiles.
 
-The `/refresh` command refetches all data and then reloads all the embeds.
+## Usage
 
-And with `/wiki` you can quickly let the bot look for a specific wiki entry (keep in mind that the wiki title must be exactly the query inputted).
+1. Open the equipment screen in Warframe, scrolled to the top.
+2. `.venv/bin/python scanner.py` – first run asks you to drag a box over the grid (saved to `config.json`;
+   redo with `--select`). Select the full width of all 8 columns.
+3. Switch to Warframe during the 5 s countdown and leave the mouse alone until it finishes. Ctrl+C stops
+   early and still saves the results.
 
-## Configurations
+Useful flags: `--scrolls 2`, `--settle 0.6`, `--scroll-backend ydotool`, `--debug` (saves annotated
+screenshots to `debug/`), `--from-images a.png b.png` (parse saved screenshots only).
 
-You can enable automatic backup to your git repo (if you've created a fork, that is) in /config/config.json. Make sure never to push your bot token!
+Test: `.venv/bin/python scanner.py --from-images tests/sample.png`
 
-There are also additional config values in this file, if you want to customize anything else!
+### Prime parts
+
+1. Open **Inventory → Prime Parts** in Warframe, scrolled to the top.
+2. `.venv/bin/python prime_scanner.py` – first run asks for its own region (saved as `prime_region` in
+   `config.json`; redo with `--select`). Drag over the whole tile grid.
+3. Switch to Warframe during the countdown. It scrolls 3 ticks per page (`--scrolls`) until the list stops moving.
+
+Writes `output/prime_parts.json` (part name → count; tiles without a count badge count as 1). Needs
+`data/items.json` from the website for the list of prime part names. `-v` prints every tile, `--debug`
+saves annotated pages, `--from-images` parses saved screenshots.
+
+On the website, click the **Arsenal** title (top left) to switch to **Prime Sets**: complete sets,
+partial sets with missing parts, spare parts and their ducat value. Reload the page after a new scan.
+
+### Owned weapons (find sold weapons)
+
+1. Open **Inventory → Weapons** in Warframe, scrolled to the top.
+2. `.venv/bin/python weapon_scanner.py` – first run asks for its region (`weapon_region` in `config.json`;
+   redo with `--select`). Scrolls like the prime scanner.
+3. Prints every weapon marked **done** on the website that wasn't found in the inventory (sold / used up),
+   grouped into primary / secondary / melee (companion, arch and Zaw/Kitgun weapons are ignored),
+   plus weapons you own that aren't marked done yet.
+
+Writes `output/weapons.json`. `--compare` re-runs the comparison after you changed statuses on the website.
+Test: `.venv/bin/python weapon_scanner.py --from-images tests/arsenal_sample.png -v --out /tmp/w.json`
+
+## Website
+
+Needs Go 1.27+. One command starts the backend, which also serves the page:
+
+```sh
+./run.sh          # http://127.0.0.1:8080
+./run.sh --open   # same, and opens it in the browser
+```
+
+The Go backend lives in `backend/` (chi router) and only listens on 127.0.0.1. `run.sh` starts it from
+inside `backend/`, because its data paths (`../data`, `../web`, `../output`) are relative to that folder;
+run `go run .` from there if you start it by hand. The old Python server is kept in `old/` for reference.
+
+- **Item data** from [WFCD/warframe-items](https://github.com/WFCD/warframe-items) is cached in `data/items.json`
+  together with each item's own picture in `data/img/` (no component/resource images). On a fresh checkout,
+  click **Refresh data** once to download it; later refreshes only fetch missing images. The scanners also
+  read `data/items.json` for their name lists.
+- **Your inventory** lives in `data/inventory.json`: status, notes, owned parts checklist, wishlist/priority,
+  build links, and build screenshots (stored in `data/uploads/`).
+- **Import scan** (re-reading `output/*.json` after a new scan) is not implemented in the Go backend yet,
+  so the button currently fails.
+- Search matches item names; tick **locations** to search drop sources too (e.g. `lith a11`, `lephantis`).
+  Filters/sort persist in the URL, so a filtered view can be bookmarked. `/` focuses search, `Esc` closes panels.
+  Screenshots can be added by clicking, drag-and-drop, or pasting while an item is open.

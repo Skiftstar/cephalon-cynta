@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warframe Arsenal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 29 16 16 30 3 16z' fill='%23c9a45c'/><path d='M16 9 23 16 16 23 9 16z' fill='%23101622'/></svg>">
+  <script>
+    // apply the saved theme before first paint (no flash of the default colors)
+    try { const t = localStorage.getItem("wf.theme"); if (t && t !== "default") document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="themes/mocha.css">
+  <link rel="stylesheet" href="themes/void.css">
+  <link rel="stylesheet" href="themes/abyss.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button class="brand-switch" id="brandSwitch" title="Switch to Prime Sets">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 16 16 30 3 16z" fill="currentColor"/><path d="M16 9 23 16 16 23 9 16z" fill="var(--bg)"/></svg>
+        <span class="brand-text">
+          <span class="brand-title"><h1 id="brandTitle">Arsenal</h1><span class="swap" aria-hidden="true">⇄</span></span>
+          <span class="sub" id="dataAge">loading…</span>
+        </span>
+      </button>
+    </div>
+    <div class="progress-wrap" id="progressWrap" title="">
+      <div class="progress-label"><span id="progressText">–</span><span id="progressPct"></span></div>
+      <div class="progress"><div class="bar done" id="barDone"></div><div class="bar unfinished" id="barUnfinished"></div></div>
+    </div>
+    <div class="actions">
+      <select id="theme" aria-label="Theme" title="Color theme">
+        <option value="default">Theme: Arsenal</option>
+        <option value="mocha">Theme: Catppuccin Mocha</option>
+        <option value="void">Theme: Void</option>
+        <option value="abyss">Theme: Abyss</option>
+      </select>
+      <button class="btn" id="btnStats" aria-expanded="false" title="Progress per category">Stats</button>
+      <button class="btn" id="btnImport" title="Import scanner results from output/*.json (status only; notes, parts and builds are kept)">Import scan</button>
+      <button class="btn" id="btnRefresh" title="Re-download item data from WFCD/warframe-items">Refresh data</button>
+    </div>
+  </header>
+
+  <section class="stats-panel" id="statsPanel" hidden></section>
+
+  <section class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search items…   ( / or Ctrl+K )" autocomplete="off">
+      <label class="toggle" title="Also match required materials, e.g. 'Voidplume' or 'Orokin Cell'">
+        <input type="checkbox" id="qMat"> materials
+      </label>
+      <label class="toggle" title="Also match drop locations, e.g. 'Lith A11' or 'Lephantis'">
+        <input type="checkbox" id="qLoc"> locations
+      </label>
+    </div>
+
+    <div class="chips" id="statusChips" role="group" aria-label="Status filter"></div>
+
+    <div class="filters">
+      <select id="fCategory" aria-label="Category"><option value="">All categories</option></select>
+      <select id="fPrime" aria-label="Variant">
+        <option value="">All variants</option>
+        <option value="prime">Prime</option>
+        <option value="kuva">Kuva</option>
+        <option value="tenet">Tenet</option>
+        <option value="coda">Coda</option>
+        <option value="normal">Standard (none of these)</option>
+      </select>
+      <select id="fWish" aria-label="Wishlist">
+        <option value="">Any wishlist</option>
+        <option value="any">★ On wishlist</option>
+        <option value="1">★ Low and up</option>
+        <option value="2">★ Medium and up</option>
+        <option value="3">★ High only</option>
+      </select>
+      <select id="fTier" aria-label="Build viability" title="Items with a build viable for at least this">
+        <option value="0">Any build</option>
+        <option value="1">Build: Steel Path+</option>
+        <option value="2">Build: Icebind+</option>
+        <option value="3">Build: Level Cap</option>
+        <option value="planned">Build: Planned</option>
+      </select>
+    </div>
+
+    <div class="view-row">
+      <span class="count" id="resultCount"></span>
+      <button class="btn ghost" id="btnReset">Reset filters</button>
+      <select id="sort" aria-label="Sort">
+        <option value="name">Sort: name</option>
+        <option value="priority">Sort: wishlist / priority</option>
+        <option value="mr">Sort: mastery rank</option>
+        <option value="category">Sort: category</option>
+        <option value="released">Sort: newest</option>
+        <option value="status">Sort: status</option>
+      </select>
+      <div class="seg" role="group" aria-label="View">
+        <button id="viewGrid" class="on" title="Grid">▦</button>
+        <button id="viewList" title="List">☰</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="grid" class="grid"></main>
+  <div id="empty" class="empty" hidden>No items match these filters.</div>
+  <section id="sets" class="sets" hidden></section>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-inner" id="drawerBody"></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="menu" id="statusMenu" hidden></div>
+  <div class="lightbox" id="lightbox" hidden><img alt=""></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

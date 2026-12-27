@@ -1,0 +1,72 @@
+/* Catppuccin Mocha — https://catppuccin.com/palette
+ * Only overrides the color tokens from style.css; layout is shared with the default theme.
+ * Selected via <html data-theme="mocha"> (theme picker in the top bar). Always dark. */
+:root[data-theme="mocha"] {
+  /* palette */
+  --ctp-rosewater: #f5e0dc;
+  --ctp-flamingo: #f2cdcd;
+  --ctp-pink: #f5c2e7;
+  --ctp-mauve: #cba6f7;
+  --ctp-red: #f38ba8;
+  --ctp-maroon: #eba0ac;
+  --ctp-peach: #fab387;
+  --ctp-yellow: #f9e2af;
+  --ctp-green: #a6e3a1;
+  --ctp-teal: #94e2d5;
+  --ctp-sky: #89dceb;
+  --ctp-sapphire: #74c7ec;
+  --ctp-blue: #89b4fa;
+  --ctp-lavender: #b4befe;
+  --ctp-text: #cdd6f4;
+  --ctp-subtext1: #bac2de;
+  --ctp-subtext0: #a6adc8;
+  --ctp-overlay2: #9399b2;
+  --ctp-overlay1: #7f849c;
+  --ctp-overlay0: #6c7086;
+  --ctp-surface2: #585b70;
+  --ctp-surface1: #45475a;
+  --ctp-surface0: #313244;
+  --ctp-base: #1e1e2e;
+  --ctp-mantle: #181825;
+  --ctp-crust: #11111b;
+
+  /* surfaces & text */
+  --bg: var(--ctp-mantle);
+  --bg-2: var(--ctp-crust);
+  --panel: var(--ctp-base);
+  --panel-2: var(--ctp-surface0);
+  --line: var(--ctp-surface1);
+  --text: var(--ctp-text);
+  --muted: var(--ctp-subtext0);
+  --accent: var(--ctp-mauve);
+  --accent-2: var(--ctp-lavender);
+  --on-accent: var(--ctp-crust);
+
+  /* status */
+  --done: var(--ctp-green);
+  --unfinished: var(--ctp-peach);
+  --not-owned: var(--ctp-overlay1);
+  --unknown: var(--ctp-overlay0);
+  --danger: var(--ctp-red);
+  --vaulted: var(--ctp-maroon);
+  --available: var(--ctp-sapphire);
+
+  /* drop rarity: bronze / silver / gold */
+  --bronze: var(--ctp-peach);
+  --silver: var(--ctp-subtext1);
+  --gold: var(--ctp-yellow);
+  --legendary: var(--ctp-mauve);
+
+  /* wishlist priority */
+  --prio-low: var(--ctp-sapphire);
+  --prio-med: var(--ctp-yellow);
+  --prio-high: var(--ctp-red);
+
+  /* build tiers */
+  --tag-sp: var(--ctp-peach);
+  --tag-icebind: var(--ctp-sky);
+  --tag-levelcap: var(--ctp-pink);
+
+  --shadow: 0 10px 30px rgba(17, 17, 27, .55);
+  color-scheme: dark;
+}

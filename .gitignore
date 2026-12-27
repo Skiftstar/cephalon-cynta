@@ -1,4 +1,6 @@
-node_modules/
-build/
-.VSCodeCounter/
-config/clientConfig.json
+.venv/
+debug/
+output/
+config.json
+__pycache__/
+data/

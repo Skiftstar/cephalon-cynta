@@ -1,0 +1,4 @@
+pillow
+numpy
+pytesseract
+# PyQt6 is used for region selection (installed system-wide; venv uses --system-site-packages)
