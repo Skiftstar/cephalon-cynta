@@ -4,3 +4,4 @@ output/
 config.json
 __pycache__/
 data/
+.VSCodeCounter/
