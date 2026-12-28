@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Ref } from "vue";
 import StatusFilterSelector from "./StatusFilterSelector/StatusFilterSelector.vue";
-import Searchbar from "../General/Searchbar.vue";
+import Searchbar from "@/components/General/Searchbar.vue";
 
 const props = defineProps<{
   possibleFilters: string[];

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import InventoryHeader from "@/components/InventoryHeader/InventoryHeader.vue";
+import InventoryHeader from "@/components/InventoryList/InventoryHeader/InventoryHeader.vue";
 import InventoryList from "@/components/InventoryList/InventoryList.vue";
 import type { Item } from "@/types/Inventory";
 import { ref, watch } from "vue";
