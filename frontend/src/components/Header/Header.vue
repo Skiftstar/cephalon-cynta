@@ -23,7 +23,10 @@ const lastUpdatedData = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-row gap-4 border-b border-gray-700 p-4">
+  <div
+    class="sticky top-0 z-10 flex flex-row gap-4 border-b border-gray-700
+      bg-black px-6 py-4"
+  >
     <div class="flex shrink-0 flex-row gap-1">
       <IconLogo class="text-logo w-6" />
       <div class="flex flex-col">
@@ -31,6 +34,6 @@ const lastUpdatedData = computed(() => {
         <span class="text-muted">Data updated {{ lastUpdatedData }}</span>
       </div>
     </div>
-    <ItemProgress class="w-full flex-1" :inv="inv" />
+    <ItemProgress :inv="inv" />
   </div>
 </template>

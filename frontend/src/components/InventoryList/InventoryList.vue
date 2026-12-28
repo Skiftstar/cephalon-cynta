@@ -11,16 +11,8 @@ const props = defineProps<{
 
 <template>
   <div
-    class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2 px-4 py-2"
+    class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2 px-6 py-2"
   >
-    <InventoryListItem
-      v-for="item in inv.filter(
-        (i) =>
-          activeStatusFilters.includes(i.inv.status) &&
-          i.name.toLowerCase().includes(searchQuery.toLowerCase()),
-      )"
-      :key="item.name"
-      :item="item"
-    />
+    <InventoryListItem v-for="item in inv" :key="item.name" :item="item" />
   </div>
 </template>

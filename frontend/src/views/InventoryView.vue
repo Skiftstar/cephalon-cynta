@@ -1,40 +1,117 @@
 <script setup lang="ts">
 import InventoryHeader from "@/components/InventoryList/InventoryHeader/InventoryHeader.vue";
 import InventoryList from "@/components/InventoryList/InventoryList.vue";
-import type { Item } from "@/types/Inventory";
-import { ref, watch } from "vue";
+import type { BuildTags, Item } from "@/types/Inventory";
+import { getVariantOf } from "@/util/itemUtil";
+import { computed, ref, watch } from "vue";
 
-defineProps<{
+const props = defineProps<{
   inv: Item[];
 }>();
 
-const getFiltersFromStorage = (): string[] => {
+const getFiltersFromStorage = (): {
+  status: string[];
+  category: string;
+  variant: string;
+  wishlist: string;
+  build: string;
+} => {
   try {
-    return JSON.parse(localStorage.getItem("activeFilters") ?? "[]");
+    const statusFilter = JSON.parse(
+      localStorage.getItem("activeFilters") ?? "[]",
+    );
+    const categoryFilter = JSON.parse(
+      localStorage.getItem("categoryFilter") ?? '"all"',
+    );
+    const variantFilter = JSON.parse(
+      localStorage.getItem("variantFilter") ?? '"all"',
+    );
+    const wishlistFilter = JSON.parse(
+      localStorage.getItem("wishlistFilter") ?? '"all"',
+    );
+    const buildFilter = JSON.parse(
+      localStorage.getItem("buildFilter") ?? '"all"',
+    );
+    return {
+      status: statusFilter,
+      category: categoryFilter,
+      variant: variantFilter,
+      wishlist: wishlistFilter,
+      build: buildFilter,
+    };
   } catch {
-    return [];
+    return {
+      status: ["Done"],
+      category: "all",
+      variant: "all",
+      wishlist: "all",
+      build: "all",
+    };
   }
 };
-
 const statusFilters = ["done", "unfinished", "not_owned", "unknown"];
 
-const activeFilters = ref<string[]>(getFiltersFromStorage());
+const storedFilters = getFiltersFromStorage();
+
+const activeFilters = ref<string[]>(storedFilters.status);
+const categoryFilter = ref<string>(storedFilters.category);
+const variantFilter = ref<string>(storedFilters.variant);
+const wishlistFilter = ref<string>(storedFilters.wishlist);
+const buildFilter = ref<string>(storedFilters.build);
+
 const searchQuery = ref<string>("");
 
 watch(activeFilters, (value) => {
   localStorage.setItem("activeFilters", JSON.stringify(value));
 });
+watch(categoryFilter, (value) => {
+  localStorage.setItem("categoryFilter", JSON.stringify(value));
+});
+watch(variantFilter, (value) => {
+  localStorage.setItem("variantFilter", JSON.stringify(value));
+});
+watch(wishlistFilter, (value) => {
+  localStorage.setItem("wishlistFilter", JSON.stringify(value));
+});
+watch(buildFilter, (value) => {
+  localStorage.setItem("buildFilter", JSON.stringify(value));
+});
+
+const filteredInv = computed(() =>
+  props.inv.filter(
+    (i) =>
+      activeFilters.value.includes(i.inv.status) &&
+      i.name.toLowerCase().includes(searchQuery.value.toLowerCase()) &&
+      (categoryFilter.value == "all" || i.category == categoryFilter.value) &&
+      (variantFilter.value == "all" ||
+        getVariantOf(i) == variantFilter.value) &&
+      (wishlistFilter.value == "all" ||
+        (wishlistFilter.value == "wishlist" && i.inv.wishlist == true) ||
+        i.inv.priority >= Number(wishlistFilter.value)) &&
+      (buildFilter.value == "all" ||
+        (buildFilter.value == "planned" && i.inv.planned == true) ||
+        i.inv.builds.find(
+          (b) => b.tags[buildFilter.value as keyof BuildTags] == true,
+        )),
+  ),
+);
 </script>
 
 <template>
   <InventoryHeader
     :possible-filters="statusFilters"
+    :total-item-count="inv.length"
+    :filtered-item-count="filteredInv.length"
     v-model:active-filters="activeFilters"
     v-model:searchQuery="searchQuery"
+    v-model:category-filter="categoryFilter"
+    v-model:variant-filter="variantFilter"
+    v-model:wishlist-filter="wishlistFilter"
+    v-model:build-filter="buildFilter"
   />
   <InventoryList
     :active-status-filters="activeFilters"
     :search-query="searchQuery"
-    :inv="inv"
+    :inv="filteredInv"
   />
 </template>

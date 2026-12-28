@@ -16,16 +16,19 @@ const invProgress = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-1">
-    <div class="text-muted">
+  <div class="flex w-[33%] flex-col gap-1">
+    <div class="text-muted flex gap-1">
       <span class="text-text! font-bold">{{ invProgress.done }}</span>
       <span>
         / {{ inv.length }} done · {{ invProgress.unfinished }} unfinished ·
         {{ invProgress.not_owned }} not owned ·
         {{ invProgress.unknown }} unknown</span
       >
+      <span class="ml-auto"
+        >{{ ((invProgress.done / inv.length) * 100).toFixed(0) }}%</span
+      >
     </div>
-    <div class="bg-abyss-bg flex h-2 w-[33%]">
+    <div class="bg-abyss-bg flex h-2 w-full">
       <div
         :style="{
           width: `${(invProgress.done / inv.length) * 100}%`,

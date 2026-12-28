@@ -43,7 +43,27 @@ export const Status = {
 } as const;
 
 //TODO: these
-export type Build = {};
+export type Build = {
+  id: string;
+  name: string;
+  notes: string;
+  tags: BuildTags;
+  links: {
+    url: string;
+    label: string;
+  }[];
+  screenshots: string[];
+  linked: {
+    key: string;
+    build: string;
+  }[];
+};
+
+export type BuildTags = {
+  sp: boolean;
+  icebind: boolean;
+  levelcap: boolean;
+};
 
 export type Component = {};
 

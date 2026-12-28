@@ -17,7 +17,12 @@ const notOwned = computed(
 </script>
 
 <template>
-  <div class="border-outline bg-abyss-bg rounded border">
+  <div
+    class="border-outline bg-abyss-bg rounded border"
+    :style="{
+      borderBottom: `1px solid var(--color-${item.inv.status})`,
+    }"
+  >
     <div class="flex justify-center border-b border-gray-700">
       <img
         :src="imgUrl"
