@@ -37,7 +37,7 @@ const sortFilter = defineModel<string>("sortFilter", { default: "" });
       <WishlistFilter v-model="wishlistFilter" />
       <BuildFilter v-model="buildFilter" />
     </div>
-    <div class="flex flex-row">
+    <div class="flex flex-row items-center">
       <span class="text-muted"
         >{{ filteredItemCount }} of {{ totalItemCount }} items</span
       >

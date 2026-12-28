@@ -24,8 +24,8 @@ const lastUpdatedData = computed(() => {
 
 <template>
   <div
-    class="sticky top-0 z-10 flex flex-row gap-4 border-b border-gray-700
-      bg-black px-6 py-4"
+    class="sticky top-0 z-10 flex flex-row items-center gap-4 border-b
+      border-gray-700 bg-black px-6 py-4"
   >
     <div class="flex shrink-0 flex-row gap-1">
       <IconLogo class="text-logo w-6" />
