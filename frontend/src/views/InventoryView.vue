@@ -93,16 +93,17 @@ const filteredInv = computed(() =>
       (i) =>
         activeFilters.value.includes(i.inv.status) &&
         i.name.toLowerCase().includes(searchQuery.value.toLowerCase()) &&
-        (categoryFilter.value == "all" || i.category == categoryFilter.value) &&
-        (variantFilter.value == "all" ||
-          getVariantOf(i) == variantFilter.value) &&
-        (wishlistFilter.value == "all" ||
-          (wishlistFilter.value == "wishlist" && i.inv.wishlist == true) ||
+        (categoryFilter.value === "all" ||
+          i.category == categoryFilter.value) &&
+        (variantFilter.value === "all" ||
+          getVariantOf(i) === variantFilter.value) &&
+        (wishlistFilter.value === "all" ||
+          (wishlistFilter.value === "wishlist" && i.inv.wishlist === true) ||
           i.inv.priority >= Number(wishlistFilter.value)) &&
-        (buildFilter.value == "all" ||
-          (buildFilter.value == "planned" && i.inv.planned == true) ||
+        (buildFilter.value === "all" ||
+          (buildFilter.value === "planned" && i.inv.planned === true) ||
           i.inv.builds.find(
-            (b) => b.tags[buildFilter.value as keyof BuildTags] == true,
+            (b) => b.tags[buildFilter.value as keyof BuildTags] === true,
           )),
     )
     .sort(
