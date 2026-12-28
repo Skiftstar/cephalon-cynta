@@ -18,7 +18,7 @@ const getFiltersFromStorage = (): {
 } => {
   try {
     const statusFilter = JSON.parse(
-      localStorage.getItem("activeFilters") ?? "[]",
+      localStorage.getItem("activeFilters") ?? "[`done`]",
     );
     const categoryFilter = JSON.parse(
       localStorage.getItem("categoryFilter") ?? '"all"',
@@ -41,7 +41,7 @@ const getFiltersFromStorage = (): {
     };
   } catch {
     return {
-      status: ["Done"],
+      status: ["done"],
       category: "all",
       variant: "all",
       wishlist: "all",
