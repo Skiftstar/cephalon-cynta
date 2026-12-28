@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
+import IconSearch from "../icons/IconSearch.vue";
 
 const searchQuery = defineModel<string>("searchQuery", { default: "" });
 
@@ -34,26 +35,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown, true));
     class="border-outline focus-within:border-selected-border bg-abyss-bg flex
       w-full items-center gap-2 rounded border p-2"
   >
-    <svg
-      class="text-muted size-4 shrink-0 translate-y-px"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <circle
-        cx="11"
-        cy="11"
-        r="7"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-      />
-      <path
-        d="m20 20-4-4"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-      />
-    </svg>
+    <IconSearch class="text-muted size-4 shrink-0 translate-y-px" />
 
     <input
       ref="inputEl"

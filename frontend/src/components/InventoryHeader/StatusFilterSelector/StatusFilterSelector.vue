@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Ref } from "vue";
+import { capitalize, type Ref } from "vue";
 
 const props = defineProps<{
   possibleFilters: string[];
@@ -32,11 +32,14 @@ const toggle = (filter: string) => {
             ? `var(--color-${filter})`
             : 'transparent'
         }`,
+        backgroundColor: activeFilters.includes(filter)
+          ? `var(--color-abyss-bg-highlight)`
+          : 'unset',
       }"
       @click="toggle(filter)"
     >
       <span :style="{ color: `var(--color-${filter})` }">■</span>
-      {{ filter }}
+      {{ capitalize(filter.replaceAll("_", " ")) }}
     </button>
   </div>
 </template>

@@ -5,11 +5,15 @@
 
 @theme {
   --color-abyss-bg: #0d121a;
+  --color-abyss-bg-highlight: #111a26;
 
   --color-muted: #8794ab;
+  --color-text: #e2e8f0;
 
   --color-outline: #1a2345;
   --color-selected-border: #31466a;
+
+  --color-logo: #22c5f0;
 
   --color-done: #2ee6c5;
   --color-not_owned: #5a6680;

@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import InventoryHeader from "@/components/InventoryHeader/InventoryHeader.vue";
 import InventoryList from "@/components/InventoryList/InventoryList.vue";
+import type { Item } from "@/types/Inventory";
 import { ref, watch } from "vue";
+
+defineProps<{
+  inv: Item[];
+}>();
 
 const getFiltersFromStorage = (): string[] => {
   try {
@@ -30,5 +35,6 @@ watch(activeFilters, (value) => {
   <InventoryList
     :active-status-filters="activeFilters"
     :search-query="searchQuery"
+    :inv="inv"
   />
 </template>
