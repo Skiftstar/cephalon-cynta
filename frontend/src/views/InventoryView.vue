@@ -15,10 +15,11 @@ const getFiltersFromStorage = (): {
   variant: string;
   wishlist: string;
   build: string;
+  sort: string;
 } => {
   try {
     const statusFilter = JSON.parse(
-      localStorage.getItem("activeFilters") ?? "[`done`]",
+      localStorage.getItem("activeFilters") ?? '["done"]',
     );
     const categoryFilter = JSON.parse(
       localStorage.getItem("categoryFilter") ?? '"all"',
@@ -32,12 +33,16 @@ const getFiltersFromStorage = (): {
     const buildFilter = JSON.parse(
       localStorage.getItem("buildFilter") ?? '"all"',
     );
+    const sortFilter = JSON.parse(
+      localStorage.getItem("sortFilter") ?? '"name"',
+    );
     return {
       status: statusFilter,
       category: categoryFilter,
       variant: variantFilter,
       wishlist: wishlistFilter,
       build: buildFilter,
+      sort: sortFilter,
     };
   } catch {
     return {
@@ -46,6 +51,7 @@ const getFiltersFromStorage = (): {
       variant: "all",
       wishlist: "all",
       build: "all",
+      sort: "name",
     };
   }
 };
@@ -58,6 +64,7 @@ const categoryFilter = ref<string>(storedFilters.category);
 const variantFilter = ref<string>(storedFilters.variant);
 const wishlistFilter = ref<string>(storedFilters.wishlist);
 const buildFilter = ref<string>(storedFilters.build);
+const sortFilter = ref<string>(storedFilters.sort);
 
 const searchQuery = ref<string>("");
 
@@ -76,24 +83,38 @@ watch(wishlistFilter, (value) => {
 watch(buildFilter, (value) => {
   localStorage.setItem("buildFilter", JSON.stringify(value));
 });
+watch(sortFilter, (value) => {
+  localStorage.setItem("sortFilter", JSON.stringify(value));
+});
 
 const filteredInv = computed(() =>
-  props.inv.filter(
-    (i) =>
-      activeFilters.value.includes(i.inv.status) &&
-      i.name.toLowerCase().includes(searchQuery.value.toLowerCase()) &&
-      (categoryFilter.value == "all" || i.category == categoryFilter.value) &&
-      (variantFilter.value == "all" ||
-        getVariantOf(i) == variantFilter.value) &&
-      (wishlistFilter.value == "all" ||
-        (wishlistFilter.value == "wishlist" && i.inv.wishlist == true) ||
-        i.inv.priority >= Number(wishlistFilter.value)) &&
-      (buildFilter.value == "all" ||
-        (buildFilter.value == "planned" && i.inv.planned == true) ||
-        i.inv.builds.find(
-          (b) => b.tags[buildFilter.value as keyof BuildTags] == true,
-        )),
-  ),
+  props.inv
+    .filter(
+      (i) =>
+        activeFilters.value.includes(i.inv.status) &&
+        i.name.toLowerCase().includes(searchQuery.value.toLowerCase()) &&
+        (categoryFilter.value == "all" || i.category == categoryFilter.value) &&
+        (variantFilter.value == "all" ||
+          getVariantOf(i) == variantFilter.value) &&
+        (wishlistFilter.value == "all" ||
+          (wishlistFilter.value == "wishlist" && i.inv.wishlist == true) ||
+          i.inv.priority >= Number(wishlistFilter.value)) &&
+        (buildFilter.value == "all" ||
+          (buildFilter.value == "planned" && i.inv.planned == true) ||
+          i.inv.builds.find(
+            (b) => b.tags[buildFilter.value as keyof BuildTags] == true,
+          )),
+    )
+    .sort(
+      (a, b) =>
+        (sortFilter.value == "wishlist" &&
+          (b.inv.wishlist ? b.inv.priority : -1) -
+            (a.inv.wishlist ? a.inv.priority : -1)) ||
+        (sortFilter.value != "name" &&
+          statusFilters.indexOf(a.inv.status) -
+            statusFilters.indexOf(b.inv.status)) ||
+        a.name.localeCompare(b.name),
+    ),
 );
 </script>
 
@@ -108,6 +129,7 @@ const filteredInv = computed(() =>
     v-model:variant-filter="variantFilter"
     v-model:wishlist-filter="wishlistFilter"
     v-model:build-filter="buildFilter"
+    v-model:sort-filter="sortFilter"
   />
   <InventoryList
     :active-status-filters="activeFilters"

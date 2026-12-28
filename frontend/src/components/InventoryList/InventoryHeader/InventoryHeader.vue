@@ -6,6 +6,7 @@ import CategoryFilter from "./Filters/CategoryFilter.vue";
 import VariantFilter from "./Filters/VariantFilter.vue";
 import WishlistFilter from "./Filters/WishlistFilter.vue";
 import BuildFilter from "./Filters/BuildFilter.vue";
+import InventoryListSort from "./Sort/InventoryListSort.vue";
 
 const props = defineProps<{
   possibleFilters: string[];
@@ -20,6 +21,7 @@ const categoryFilter = defineModel<string>("categoryFilter", { default: "" });
 const variantFilter = defineModel<string>("variantFilter", { default: "" });
 const wishlistFilter = defineModel<string>("wishlistFilter", { default: "" });
 const buildFilter = defineModel<string>("buildFilter", { default: "" });
+const sortFilter = defineModel<string>("sortFilter", { default: "" });
 </script>
 
 <template>
@@ -35,8 +37,11 @@ const buildFilter = defineModel<string>("buildFilter", { default: "" });
       <WishlistFilter v-model="wishlistFilter" />
       <BuildFilter v-model="buildFilter" />
     </div>
-    <span class="text-muted"
-      >{{ filteredItemCount }} of {{ totalItemCount }} items</span
-    >
+    <div class="flex flex-row">
+      <span class="text-muted"
+        >{{ filteredItemCount }} of {{ totalItemCount }} items</span
+      >
+      <InventoryListSort class="ml-auto" v-model="sortFilter" />
+    </div>
   </div>
 </template>
