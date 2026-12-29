@@ -65,6 +65,20 @@ export type BuildTags = {
   levelcap: boolean;
 };
 
-export type Component = {};
+export type Component = {
+  id: string;
+  name: string;
+  kind: "part" | "item" | "resource";
+  itemKey: string | null; // only set if kind is "item"
+  count: number;
+  ducats: number | null;
+  tradable: boolean | null;
+  drops: Drop[];
+};
 
-export type Drop = {};
+export type Drop = {
+  location: string;
+  chance: number | null; // in percent
+  rarity: string | null;
+  relicVaulted?: boolean; // missing if not a (known) relic
+};

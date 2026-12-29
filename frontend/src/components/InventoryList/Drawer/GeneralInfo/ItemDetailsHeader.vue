@@ -2,7 +2,7 @@
 import type { Item } from "@/types/Inventory";
 import { BASE_URL } from "@/util/api";
 import { computed } from "vue";
-import CategoryPill from "./Pills/CategoryPill.vue";
+import CategoryPill from "../Pills/CategoryPill.vue";
 
 const props = defineProps<{
   item: Item;

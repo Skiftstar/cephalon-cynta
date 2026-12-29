@@ -1,18 +1,28 @@
 <script setup lang="ts">
 import type { Item } from "@/types/Inventory";
 import { formatDuration } from "@/util/formatUtil";
+import { computed } from "vue";
 import AcquisitionStat from "./Stats/AcquisitionStat.vue";
 
-defineProps<{
+const props = defineProps<{
   item: Item;
 }>();
+
+const shouldShow = computed(
+  () =>
+    props.item.marketCost != null ||
+    props.item.bpCost != null ||
+    props.item.buildPrice != null ||
+    !!props.item.buildTime ||
+    props.item.released != null ||
+    props.item.tradable != null,
+);
 </script>
 
 <template>
-  <!-- Only shown if at least one stat (dd) is rendered -->
-  <div class="hidden flex-col gap-4 has-[dd]:flex">
+  <div v-if="shouldShow" class="flex flex-col gap-4">
     <span class="border-b border-gray-700 text-xl font-bold">Acquisition</span>
-    <dl
+    <div
       class="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] pr-px pb-px"
     >
       <AcquisitionStat
@@ -45,6 +55,6 @@ defineProps<{
         label="Tradable"
         :value="item.tradable ? 'Yes' : 'No'"
       />
-    </dl>
+    </div>
   </div>
 </template>
