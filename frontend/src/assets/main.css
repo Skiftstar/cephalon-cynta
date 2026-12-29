@@ -2,6 +2,7 @@
 @import "tailwindcss";
 @source inline("text-{done,not_owned,unknown,unfinished}");
 @source inline("bg-{done,not_owned,unknown,unfinished}");
+@source inline("text-{sp,icebind,levelcap}");
 
 @theme {
   --color-abyss-bg: #0d121a;
@@ -19,4 +20,9 @@
   --color-not_owned: #5a6680;
   --color-unfinished: #ffb020;
   --color-unknown: #3c475c;
+
+  --color-sp: #ff8a3d;
+  --color-icebind: #b3ecff;
+  --color-levelcap: #c084fc;
+  --color-planned: #22c5f0;
 }
