@@ -21,7 +21,8 @@ const notOwned = computed(
 
 <template>
   <div
-    class="border-outline bg-abyss-bg rounded border"
+    class="border-outline bg-abyss-bg hover:border-muted cursor-pointer rounded
+      border select-none"
     :style="{
       borderBottom: `1px solid var(--color-${item.inv.status})`,
     }"
@@ -35,6 +36,7 @@ const notOwned = computed(
           filter: notOwned ? `grayscale(1)` : `unset`,
         }"
         class="max-w-[84%] p-3"
+        draggable="false"
       />
 
       <div class="absolute inset-x-2 top-2 flex gap-1">

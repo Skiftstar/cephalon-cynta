@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Drawer from "@/components/General/Drawer.vue";
+import ItemDetailsDrawer from "@/components/InventoryList/Drawer/ItemDetailsDrawer.vue";
 import InventoryHeader from "@/components/InventoryList/InventoryHeader/InventoryHeader.vue";
 import InventoryList from "@/components/InventoryList/InventoryList.vue";
 import type { BuildTags, Item } from "@/types/Inventory";
@@ -117,9 +119,18 @@ const filteredInv = computed(() =>
         a.name.localeCompare(b.name),
     ),
 );
+
+const showDrawer = ref(false);
+const selectedItem = ref<Item | null>(null);
+
+const selectItem = (item: Item) => {
+  selectedItem.value = item;
+  showDrawer.value = true;
+};
 </script>
 
 <template>
+  <ItemDetailsDrawer :item="selectedItem" v-model="showDrawer" />
   <InventoryHeader
     :possible-filters="statusFilters"
     :total-item-count="inv.length"
@@ -136,5 +147,6 @@ const filteredInv = computed(() =>
     :active-status-filters="activeFilters"
     :search-query="searchQuery"
     :inv="filteredInv"
+    @select="selectItem"
   />
 </template>
