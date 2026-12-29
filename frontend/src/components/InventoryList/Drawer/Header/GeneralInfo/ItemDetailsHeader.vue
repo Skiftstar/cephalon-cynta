@@ -34,7 +34,7 @@ const imgUrl = computed(() => `${BASE_URL}/img/${props.item.image}`);
           :href="item.wiki"
           target="_blank"
           rel="noopener"
-          class="text-logo self-start underline underline-offset-2"
+          class="text-highlight self-start underline underline-offset-2"
         >
           Open wiki ↗
         </a>

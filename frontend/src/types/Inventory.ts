@@ -1,7 +1,7 @@
 export type Item = {
   bpCost: number | null;
-  buildPrice: number;
-  buildTime: number; // in seconds
+  buildPrice: number | null;
+  buildTime: number | null; // in seconds
   category: string;
   components: Component[];
   description: string;
@@ -13,8 +13,8 @@ export type Item = {
   mr: number;
   name: string;
   prime: boolean;
-  released: string; //date string
-  tradable: boolean;
+  released: string | null; //date string
+  tradable: boolean | null;
   type: string;
   vaulted: boolean;
   wiki: string;

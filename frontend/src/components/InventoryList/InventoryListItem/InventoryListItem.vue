@@ -5,6 +5,7 @@ import { capitalize, computed } from "vue";
 import NotePill from "./Pills/NotePill.vue";
 import BuildTierBadge from "./Pills/BuildTierPill.vue";
 import PlannedPill from "./Pills/PlannedPill.vue";
+import WishlistPill from "./Pills/WishlistPill.vue";
 
 const props = defineProps<{
   item: Item;
@@ -43,6 +44,7 @@ const notOwned = computed(
         <NotePill v-if="item.inv.notes.length" />
         <PlannedPill v-if="item.inv.planned" />
         <BuildTierBadge :item="item" />
+        <WishlistPill class="ml-auto" v-if="item.inv.wishlist" :item="item" />
       </div>
     </div>
     <div class="px-2 py-1">
