@@ -4,6 +4,7 @@ import BuildCard from "./BuildCard/BuildCard.vue";
 
 defineProps<{
   item: Item;
+  inv: Item[];
 }>();
 </script>
 
@@ -18,6 +19,7 @@ defineProps<{
       v-for="build in item.inv.builds"
       :key="build.id"
       :build="build"
+      :inv="inv"
     />
   </div>
 </template>

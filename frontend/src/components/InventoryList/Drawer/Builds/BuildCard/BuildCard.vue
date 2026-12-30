@@ -5,9 +5,12 @@ import BuildName from "./Components/BuildName.vue";
 import TierSelection from "./Components/TierSelection.vue";
 import Screenshots from "./Components/BuildScreenshots.vue";
 import BuildNotes from "./Components/BuildNotes.vue";
+import BuildUrls from "./Components/BuildUrls.vue";
+import LinkedBuilds from "./Components/LinkedBuilds.vue";
 
 defineProps<{
   build: Build;
+  inv: Item[];
 }>();
 
 const isOpen = ref(false);
@@ -37,6 +40,8 @@ const isOpen = ref(false);
       <TierSelection :build="build" />
       <Screenshots :build="build" />
       <BuildNotes :build="build" />
+      <BuildUrls :build="build" />
+      <LinkedBuilds :build="build" :inv="inv" />
     </div>
   </div>
 </template>

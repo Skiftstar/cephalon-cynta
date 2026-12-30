@@ -5,7 +5,7 @@ import InventoryHeader from "@/components/InventoryList/InventoryHeader/Inventor
 import InventoryList from "@/components/InventoryList/InventoryList.vue";
 import type { BuildTags, Item } from "@/types/Inventory";
 import { getVariantOf } from "@/util/itemUtil";
-import { computed, ref, watch } from "vue";
+import { computed, provide, ref, watch } from "vue";
 
 const props = defineProps<{
   inv: Item[];
@@ -127,10 +127,11 @@ const selectItem = (item: Item) => {
   selectedItem.value = item;
   showDrawer.value = true;
 };
+provide("selectItem", selectItem);
 </script>
 
 <template>
-  <ItemDetailsDrawer :item="selectedItem" v-model="showDrawer" />
+  <ItemDetailsDrawer :item="selectedItem" :inv="inv" v-model="showDrawer" />
   <InventoryHeader
     :possible-filters="statusFilters"
     :total-item-count="inv.length"

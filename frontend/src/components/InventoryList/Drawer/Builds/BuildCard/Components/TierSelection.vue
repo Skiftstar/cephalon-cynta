@@ -29,11 +29,11 @@ const highestTier = computed(
         v-for="tier in tiers"
         :key="tier.label"
         type="button"
-        class="cursor-pointer bg-black px-4 py-1.5 font-bold"
+        class="text-muted cursor-pointer bg-black px-4 py-1.5 font-bold"
         :style="{
           borderBottom: `${build.tags[tier.value as keyof BuildTags] === true ? `1px solid var(--color-${tier.value})` : `unset`}`,
           backgroundColor: `${highestTier === tier.value ? `var(--color-${tier.value})` : `${build.tags[tier.value as keyof BuildTags] === true ? `var(--color-abyss-bg)` : `var(--color-black)`}`}`,
-          color: `${highestTier === tier.value ? `var(--color-black)` : `${build.tags[tier.value as keyof BuildTags] === true ? `var(--color-${tier.value})` : `unset`}`}`,
+          color: `${highestTier === tier.value && highestTier !== 'none' ? `var(--color-black)` : `${build.tags[tier.value as keyof BuildTags] === true ? `var(--color-${tier.value})` : `unset`}`}`,
         }"
       >
         {{ tier.label }}

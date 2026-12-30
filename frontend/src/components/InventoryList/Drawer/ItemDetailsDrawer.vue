@@ -11,6 +11,7 @@ import ItemDetailsBuilds from "./Builds/ItemDetailsBuilds.vue";
 
 defineProps<{
   item: Item | null;
+  inv: Item[];
 }>();
 
 const showDrawer = defineModel<boolean>({ default: false });
@@ -40,7 +41,7 @@ const showDrawer = defineModel<boolean>({ default: false });
         class="flex flex-col gap-4"
         :class="{ 'order-last': item.inv.status !== 'done' }"
       >
-        <ItemDetailsBuilds :item="item" />
+        <ItemDetailsBuilds :item="item" :inv="inv" />
       </div>
       <ItemDetailsNotes :item="item" />
     </div>
