@@ -3,13 +3,14 @@ package routes
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"warframe-backend/service"
 
 	"github.com/go-chi/chi/v5"
 )
 
 func PatchItemEntry(writer http.ResponseWriter, req *http.Request) {
-	name := chi.URLParam(req, "name")
+	name := strings.ToUpper(chi.URLParam(req, "name"))
 	var body service.Entry
 
 	err := json.NewDecoder(req.Body).Decode(&body)
@@ -18,7 +19,12 @@ func PatchItemEntry(writer http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	updatedEntry := service.UpdateInventoryEntry(name, body)
+	updatedEntry, err := service.UpdateInventoryEntry(name, body)
+
+	if (err != nil) {
+		http.Error(writer, err.Error(), http.StatusBadRequest)
+		return
+	}
 
 	response := map[string]any{
 		"ok":    true,

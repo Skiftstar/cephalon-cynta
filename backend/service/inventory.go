@@ -2,6 +2,7 @@ package service
 
 import (
 	"encoding/json"
+	"errors"
 	"path/filepath"
 	"sync"
 	"time"
@@ -75,13 +76,17 @@ func LoadInventory() *Inventory {
 	return &inventory
 }
 
-func UpdateInventoryEntry(itemName string, body Entry) Entry {
+func UpdateInventoryEntry(itemName string, body Entry) (*Entry, error) {
 	LockInv()
 	defer UnlockInv()
 
 	inv := LoadInventory()
 
-	itemEntry := (*inv)[itemName]
+	itemEntry, exists := (*inv)[itemName]
+
+	if (!exists) {
+		return nil, errors.New("Item " + itemName + " not found")
+	}
 
 	setIf(&itemEntry.Status, body.Status)
 	setIf(&itemEntry.Notes, body.Notes)
@@ -96,7 +101,7 @@ func UpdateInventoryEntry(itemName string, body Entry) Entry {
 	(*inv)[itemName] = itemEntry
 	WriteInv(inv)
 
-	return itemEntry
+	return &itemEntry, nil
 }
 
 func WriteInv(inventory *Inventory) {
