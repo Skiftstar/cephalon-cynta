@@ -1,10 +1,22 @@
 <script setup lang="ts">
 import { Status, type Item } from "@/types/Inventory";
+import { api } from "@/util/api";
 import { capitalize } from "vue";
 
-defineProps<{
+const props = defineProps<{
   item: Item;
 }>();
+
+const changeStatus = async (status: Status) => {
+  if (props.item.inv.status === status) return;
+
+  const data = await api<Item>(`/api/inventory/${props.item.name}`, {
+    body: JSON.stringify({ status }),
+    method: "PATCH",
+  });
+
+  props.item.inv.status = status;
+};
 </script>
 
 <template>
@@ -24,6 +36,7 @@ defineProps<{
         }`,
         color: `${item.inv.status === status ? `var(--color-black)` : `unset`}`,
       }"
+      @click="() => changeStatus(status)"
     >
       {{ capitalize(status.replaceAll("_", " ")) }}
     </button>

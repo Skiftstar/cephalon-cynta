@@ -89,6 +89,10 @@ watch(sortFilter, (value) => {
   localStorage.setItem("sortFilter", JSON.stringify(value));
 });
 
+// Done items always count as not wishlisted
+const wishlistSortValue = (item: Item) =>
+  item.inv.wishlist && item.inv.status !== "done" ? item.inv.priority : -1;
+
 const filteredInv = computed(() =>
   props.inv
     .filter(
@@ -111,8 +115,7 @@ const filteredInv = computed(() =>
     .sort(
       (a, b) =>
         (sortFilter.value == "wishlist" &&
-          (b.inv.wishlist ? b.inv.priority : -1) -
-            (a.inv.wishlist ? a.inv.priority : -1)) ||
+          wishlistSortValue(b) - wishlistSortValue(a)) ||
         (sortFilter.value != "name" &&
           statusFilters.indexOf(a.inv.status) -
             statusFilters.indexOf(b.inv.status)) ||

@@ -44,7 +44,11 @@ const notOwned = computed(
         <NotePill v-if="item.inv.notes.length" />
         <PlannedPill v-if="item.inv.planned" />
         <BuildTierBadge :item="item" />
-        <WishlistPill class="ml-auto" v-if="item.inv.wishlist" :item="item" />
+        <WishlistPill
+          class="ml-auto"
+          v-if="item.inv.wishlist && item.inv.status !== 'done'"
+          :item="item"
+        />
       </div>
     </div>
     <div class="px-2 py-1">
