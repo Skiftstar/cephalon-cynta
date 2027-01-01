@@ -1,7 +1,7 @@
 # AI Usage
 
 > [!WARNING]
-> The Scanners and the Webpage is currently written by Claude, as well as the data pull from https://github.com/wfcd/warframe-items. The Go backend is written by me (with exception of above mentioned wfdata pull), I'm working on making an own version of the webpage myself as well in Vue
+> The Backend and Frontend are written by me. The Scanners are currently written by Claude, as well as the data pull from https://github.com/wfcd/warframe-items.
 
 The scanners will probably mostly stay written by Claude, I'll clean them up a bit and that'll be it. While I hate AI Usage, I don't think I could've made the scanners properly without Claude constantly analyzing screenshots for errors and finetuning the OCR
 
@@ -23,7 +23,7 @@ Years ago I made something similiar as a discord bot, you can still find it in t
 
 # Rest of Readme by AI
 
-Explanation of how to set up the scanners, etc is by Claude.
+Explanation of how to set up the scanners and the website is by Claude.
 
 # Warframe Equipment Scanner
 
@@ -40,8 +40,8 @@ python3 -m venv --system-site-packages .venv   # system PyQt6 is used for region
 .venv/bin/pip install -r requirements.txt
 ```
 
-Needs `spectacle`, `xdotool` and `tesseract`. English OCR data is loaded from `./tessdata/eng.traineddata`
-(or install `tesseract-data-eng` system-wide).
+Needs `spectacle`, `xdotool` and `tesseract`. For the English OCR data, install `tesseract-data-eng`
+system-wide or put `eng.traineddata` into `./tessdata/`, which is used first if it exists.
 
 On first run the list of masterable item names is downloaded from api.warframestat.us into
 `item_names.json` (refresh with `--update-names`). OCR results are snapped to these names, which fixes
@@ -61,7 +61,11 @@ devices"_ — click **Always allow**, otherwise the first scroll is blocked and 
 Useful flags: `--scrolls 2`, `--settle 0.6`, `--scroll-backend ydotool`, `--debug` (saves annotated
 screenshots to `debug/`), `--from-images a.png b.png` (parse saved screenshots only).
 
-Test: `.venv/bin/python scanner.py --from-images tests/sample.png`
+After a scan, the statuses are also saved to the website's `data/inventory.json`, which is created if it doesn't
+exist. Notes, parts, wishlist and builds are kept. Reload the page to see the changes. `--from-images` only writes
+to `output/` and leaves the inventory alone.
+
+The two scanners below also need `data/items.json`, see [First start](#first-start).
 
 ### Prime parts
 
@@ -70,12 +74,12 @@ Test: `.venv/bin/python scanner.py --from-images tests/sample.png`
    `config.json`; redo with `--select`). Drag over the whole tile grid.
 3. Switch to Warframe during the countdown. It scrolls 3 ticks per page (`--scrolls`) until the list stops moving.
 
-Writes `output/prime_parts.json` (part name → count; tiles without a count badge count as 1). Needs
-`data/items.json` from the website for the list of prime part names. `-v` prints every tile, `--debug`
-saves annotated pages, `--from-images` parses saved screenshots.
+Writes `output/prime_parts.json` (part name → count; tiles without a count badge count as 1). `-v` prints
+every tile, `--debug` saves annotated pages, `--from-images` parses saved screenshots.
 
-On the website, click the **Arsenal** title (top left) to switch to **Prime Sets**: complete sets,
-partial sets with missing parts, spare parts and their ducat value. Reload the page after a new scan.
+Only the [old frontend](#old-frontend) shows these results so far. Click its **Arsenal** title (top left) to
+switch to **Prime Sets**: complete sets, partial sets with missing parts, spare parts and their ducat value.
+Reload the page after a new scan.
 
 ### Owned weapons (find sold weapons)
 
@@ -87,29 +91,63 @@ partial sets with missing parts, spare parts and their ducat value. Reload the p
    plus weapons you own that aren't marked done yet.
 
 Writes `output/weapons.json`. `--compare` re-runs the comparison after you changed statuses on the website.
-Test: `.venv/bin/python weapon_scanner.py --from-images tests/arsenal_sample.png -v --out /tmp/w.json`
 
 ## Website
 
-Needs Go 1.27+. One command starts the backend, which also serves the page:
+Needs Go 1.27.5+ and Node 22.18+ or 24.12+. One command starts both the backend and the frontend:
 
 ```sh
-./run.sh          # http://127.0.0.1:8080
-./run.sh --open   # same, and opens it in the browser
+./run.sh          # frontend on http://localhost:5173, backend on http://localhost:8080
+./run.sh --open   # same, and opens the frontend in the browser
 ```
 
-The Go backend lives in `backend/` (chi router) and only listens on 127.0.0.1. `run.sh` starts it from
-inside `backend/`, because its data paths (`../data`, `../web`, `../output`) are relative to that folder;
-run `go run .` from there if you start it by hand.
+Ctrl+C stops both. Frontend dependencies are installed automatically if `frontend/node_modules` is missing.
 
-- **Item data** from [WFCD/warframe-items](https://github.com/WFCD/warframe-items) is cached in `data/items.json`
-  together with each item's own picture in `data/img/` (no component/resource images). On a fresh checkout,
-  click **Refresh data** once to download it; later refreshes only fetch missing images. The scanners also
-  read `data/items.json` for their name lists.
-- **Your inventory** lives in `data/inventory.json`: status, notes, owned parts checklist, wishlist/priority,
-  build links, and build screenshots (stored in `data/uploads/`).
-- **Import scan** (re-reading `output/*.json` after a new scan) is not implemented in the Go backend yet,
-  so the button currently fails.
-- Search matches item names; tick **locations** to search drop sources too (e.g. `lith a11`, `lephantis`).
-  Filters/sort persist in the URL, so a filtered view can be bookmarked. `/` focuses search, `Esc` closes panels.
-  Screenshots can be added by clicking, drag-and-drop, or pasting while an item is open.
+- **Backend** (`backend/`): Go with chi, only listens on 127.0.0.1. To start it by hand, run `go run .` from
+  inside `backend/`, because its data paths (`../data`, `../output`) are relative to that folder.
+- **Frontend** (`frontend/`): Vue, Vite and Tailwind. To start it by hand, run `npm run dev` inside
+  `frontend/`. The backend address is set in `frontend/src/util/api.ts`.
+
+The backend doesn't send CORS headers yet. If the page only shows an error, your browser is probably blocking
+its requests to port 8080.
+
+### First start
+
+1. **Item data** comes from [WFCD/warframe-items](https://github.com/WFCD/warframe-items). The frontend has no
+   refresh button yet, so start the download by hand while the backend is running:
+
+   ```sh
+   curl -X POST http://localhost:8080/api/refresh   # start the download
+   curl http://localhost:8080/api/refresh           # check the progress
+   ```
+
+   This writes `data/items.json` and the item pictures in `data/img/`. Run it again to update the data;
+   it only fetches missing pictures.
+
+2. **Your inventory** lives in `data/inventory.json`. Run `scanner.py` once to create it, see [Usage](#usage).
+   The website needs this file, and changes can only be saved for items that are in it.
+
+### Features
+
+- Search items by name (`/` or `Ctrl+K` focuses the search), filter them by status, category, variant, wishlist
+  and builds, and sort them by name, wishlist priority or status. Filters are remembered in the browser.
+- Click an item for its acquisition info, components with drop locations, and resources. There you can set its
+  status and wishlist priority, tick off the parts you own and write notes.
+- Add builds with a tier (Steel Path, Icebind, Levelcap), notes, links, screenshots and links to other builds.
+  Screenshots (up to 20 MB) can be picked as files or pasted into the build you clicked last. They are stored in
+  `data/uploads/`.
+
+### Old frontend
+
+The previous frontend, written by Claude, is in `old/web/`. The new one only covers the arsenal so far, while the
+old one also has:
+
+- **Prime Sets**, based on the prime parts scan
+- search by drop location and material
+- progress stats per category
+- a **Refresh data** button
+- a grid/list switch and color themes
+
+To use it, set `WEB_ROOT` in `backend/config/config.go` to `"../old/web"`, restart the backend and open
+http://localhost:8080. Both frontends use the same data. Its **Import scan** button doesn't work, but it isn't
+needed anymore because the scanner updates the inventory itself.

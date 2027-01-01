@@ -3,13 +3,14 @@
 
 Screenshots a region of the screen, scrolls the equipment grid, repeats until
 the list stops moving, OCRs every tile and writes done / unfinished / not_owned
-JSON files.
+JSON files. The statuses are also saved to the website's data/inventory.json.
 """
 from __future__ import annotations
 
 import argparse
 import difflib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -27,6 +28,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "config.json"
 LOCAL_TESSDATA = ROOT / "tessdata"
+INVENTORY_PATH = ROOT / "data" / "inventory.json"
 NAMES_PATH = ROOT / "item_names.json"
 NAMES_URL = "https://api.warframestat.us/items/?only=name,masterable&language=en"
 MATCH_MIN = 0.8     # min similarity to snap OCR text to a known item name
@@ -477,6 +479,37 @@ def write_output(results: dict[str, Tile], out: Path) -> None:
           f"unfinished={len(buckets['unfinished'])} not_owned={len(buckets['not_owned'])}")
 
 
+def update_inventory(results: dict[str, Tile]) -> None:
+    """Save the scanned statuses for the website, everything else in the inventory is kept."""
+    if not results:
+        return
+    try:
+        inv = json.loads(INVENTORY_PATH.read_text())
+    except FileNotFoundError:
+        inv = {}
+    except ValueError as e:  # never overwrite an inventory we can't read
+        sys.exit(f"{INVENTORY_PATH} is not valid JSON, statuses were not saved: {e}")
+
+    now = time.strftime("%Y-%m-%dT%H:%M:%S")
+    new = changed = 0
+    for t in results.values():
+        entry = inv.get(t.name)
+        if entry is None:
+            inv[t.name] = {"status": t.status, "notes": "", "wishlist": False, "priority": 0,
+                           "planned": False, "parts": {}, "builds": [], "updated": now}
+            new += 1
+        elif entry.get("status") != t.status:
+            print(f"  {t.name}: {entry.get('status')} -> {t.status}")
+            entry.update(status=t.status, updated=now)
+            changed += 1
+
+    INVENTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = INVENTORY_PATH.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(inv, indent="\t", sort_keys=True, ensure_ascii=False))
+    os.replace(tmp, INVENTORY_PATH)
+    print(f"Updated {INVENTORY_PATH}: {new} new items, {changed} changed statuses")
+
+
 def load_config() -> dict | None:
     if CONFIG_PATH.exists():
         return json.loads(CONFIG_PATH.read_text())
@@ -557,6 +590,7 @@ def main() -> None:
     except KeyboardInterrupt:
         print("\nInterrupted - saving what was collected.")
     write_output(results, args.out)
+    update_inventory(results)
 
 
 if __name__ == "__main__":

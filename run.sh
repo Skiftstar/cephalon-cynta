@@ -1,8 +1,23 @@
 #!/usr/bin/env bash
-# Start the Go backend, which also serves the website: ./run.sh  (--open to launch the browser)
+# Start the Go backend and the Vite frontend: ./run.sh  (--open to launch the browser)
+# Ctrl+C stops both, and if one of them exits, the other is stopped too.
 set -euo pipefail
-cd "$(dirname "$0")/backend"   # data paths in the backend are relative to backend/
+cd "$(dirname "$0")"
+
+vite_args=()
 if [[ "${1:-}" == "--open" ]]; then
-  (sleep 2 && xdg-open http://127.0.0.1:8080 >/dev/null 2>&1) &
+  vite_args+=(--open)
 fi
-exec go run .
+
+if [[ ! -d frontend/node_modules ]]; then
+  (cd frontend && npm ci)
+fi
+
+# kill 0 signals the whole process group, so it also reaches the processes
+# started by "go run" and "npm run"
+trap 'trap - INT TERM EXIT; kill 0' INT TERM EXIT
+
+(cd backend && exec go run .) &   # data paths in the backend are relative to backend/
+(cd frontend && exec npm run dev -- "${vite_args[@]}") &
+
+wait -n
