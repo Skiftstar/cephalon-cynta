@@ -43,7 +43,7 @@ const showDrawer = defineModel<boolean>({ default: false });
       >
         <ItemDetailsBuilds :item="item" :inv="inv" />
       </div>
-      <ItemDetailsNotes :item="item" />
+      <ItemDetailsNotes :key="item.key" :item="item" />
     </div>
   </Drawer>
 </template>
