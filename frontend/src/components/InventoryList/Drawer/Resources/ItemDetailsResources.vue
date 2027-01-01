@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { Item } from "@/types/Inventory";
+import type { Component, Item } from "@/types/Inventory";
+import { api } from "@/util/api";
 import { computed } from "vue";
 
 const props = defineProps<{
@@ -9,6 +10,20 @@ const props = defineProps<{
 const resources = computed(() =>
   props.item.components.filter((c) => c.kind === "resource"),
 );
+
+const toggleOwned = async (resource: Component) => {
+  const parts = {
+    ...props.item.inv.parts,
+    [resource.id]: !props.item.inv.parts[resource.id],
+  };
+
+  await api<Item>(`/api/inventory/${props.item.name}`, {
+    body: JSON.stringify({ parts }),
+    method: "PATCH",
+  });
+
+  props.item.inv.parts = parts;
+};
 </script>
 
 <template>
@@ -24,7 +39,7 @@ const resources = computed(() =>
           type="checkbox"
           class="accent-done size-4"
           :checked="!!item.inv.parts[resource.id]"
-          @click.prevent
+          @change="() => toggleOwned(resource)"
         />
         {{ resource.name }}
         <span class="text-muted tabular-nums"

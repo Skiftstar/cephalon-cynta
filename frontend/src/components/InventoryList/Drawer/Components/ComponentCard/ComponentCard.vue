@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component, Item } from "@/types/Inventory";
+import { api } from "@/util/api";
 import { getOwnedCount } from "@/util/itemUtil";
 import { computed } from "vue";
 import CategoryPill from "../../Pills/CategoryPill.vue";
@@ -11,6 +12,21 @@ const props = defineProps<{
 }>();
 
 const owned = computed(() => getOwnedCount(props.item, props.component));
+
+const changeOwned = async (newOwnedCount: number) => {
+  const isDone = newOwnedCount >= props.component.count;
+  const parts = {
+    ...props.item.inv.parts,
+    [props.component.id]: isDone ? true : newOwnedCount,
+  };
+
+  await api<Item>(`/api/inventory/${props.item.name}`, {
+    body: JSON.stringify({ parts }),
+    method: "PATCH",
+  });
+
+  props.item.inv.parts = parts;
+};
 </script>
 
 <template>
@@ -28,13 +44,18 @@ const owned = computed(() => getOwnedCount(props.item, props.component));
     <div class="flex flex-row items-center gap-3 px-3 py-2">
       <div class="flex flex-row gap-1">
         <input
-          v-for="copy in component.count"
-          :key="copy"
+          v-for="checkboxNumber in component.count"
+          :key="checkboxNumber"
           type="checkbox"
           class="accent-done size-4"
-          :checked="copy <= owned"
-          :aria-label="`${component.name} ${copy} of ${component.count}`"
-          @click.prevent
+          :checked="checkboxNumber <= owned"
+          :aria-label="`${component.name} ${checkboxNumber} of ${component.count}`"
+          @change="
+            () =>
+              changeOwned(
+                checkboxNumber <= owned ? checkboxNumber - 1 : checkboxNumber,
+              )
+          "
         />
       </div>
       <span
