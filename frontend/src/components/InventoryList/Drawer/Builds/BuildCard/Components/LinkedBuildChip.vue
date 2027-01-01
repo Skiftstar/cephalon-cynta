@@ -10,6 +10,10 @@ const props = defineProps<{
   removable?: boolean;
 }>();
 
+const emit = defineEmits<{
+  remove: [];
+}>();
+
 // provided by InventoryView
 const selectItem = inject<(item: Item) => void>("selectItem");
 
@@ -61,6 +65,7 @@ const highestTier = computed(() =>
       v-if="removable"
       aria-label="Remove link"
       class="text-muted cursor-pointer hover:text-red-500"
+      @click="emit('remove')"
     >
       ×
     </button>

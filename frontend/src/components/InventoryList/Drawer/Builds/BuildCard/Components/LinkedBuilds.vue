@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Build, Item } from "@/types/Inventory";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import LinkedBuildChip from "./LinkedBuildChip.vue";
 
 const props = defineProps<{
@@ -19,6 +19,7 @@ const buildOptions = computed(() =>
     .filter((b) => b.build.id !== props.build.id)
     .map((b) => ({
       id: b.build.id,
+      itemKey: b.item.key,
       label: `${b.item.name} — ${b.build.name}`,
     }))
     .sort((a, b) => a.label.localeCompare(b.label)),
@@ -30,6 +31,31 @@ const linkedFrom = computed(() =>
     b.build.linked?.some((l) => l.build === props.build.id),
   ),
 );
+
+const emit = defineEmits<{
+  update: [changes: Partial<Build>];
+}>();
+
+const search = ref("");
+
+const linkBuild = () => {
+  const option = buildOptions.value.find((o) => o.label === search.value);
+  if (!option) return;
+
+  search.value = "";
+
+  const linked = props.build.linked ?? [];
+  if (linked.some((l) => l.build === option.id)) return;
+
+  emit("update", {
+    linked: [...linked, { key: option.itemKey, build: option.id }],
+  });
+};
+
+const unlinkBuild = (buildId: string) =>
+  emit("update", {
+    linked: props.build.linked.filter((l) => l.build !== buildId),
+  });
 </script>
 
 <template>
@@ -44,9 +70,11 @@ const linkedFrom = computed(() =>
         :build-id="link.build"
         :inv="inv"
         removable
+        @remove="() => unlinkBuild(link.build)"
       />
     </div>
     <input
+      v-model="search"
       type="text"
       aria-label="Link a build"
       :list="`linked-builds-${build.id}`"
@@ -59,6 +87,7 @@ const linkedFrom = computed(() =>
           : 'No other builds exist yet'
       "
       :disabled="!buildOptions.length"
+      @change="linkBuild"
     />
     <datalist :id="`linked-builds-${build.id}`">
       <option

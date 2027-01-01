@@ -13,7 +13,13 @@ defineProps<{
   inv: Item[];
 }>();
 
+const emit = defineEmits<{
+  update: [changes: Partial<Build>];
+}>();
+
 const isOpen = ref(false);
+
+const updateBuild = (changes: Partial<Build>) => emit("update", changes);
 </script>
 
 <template>
@@ -29,7 +35,7 @@ const isOpen = ref(false);
 
     <div v-if="isOpen" class="flex flex-col gap-3 p-2">
       <div class="flex flex-row gap-2">
-        <BuildName :build="build" />
+        <BuildName :build="build" @update="updateBuild" />
         <button
           class="hover:bg-abyss-bg cursor-pointer border border-gray-700
             bg-black px-2 hover:text-red-500"
@@ -37,11 +43,11 @@ const isOpen = ref(false);
           Delete build
         </button>
       </div>
-      <TierSelection :build="build" />
+      <TierSelection :build="build" @update="updateBuild" />
       <Screenshots :build="build" />
-      <BuildNotes :build="build" />
-      <BuildUrls :build="build" />
-      <LinkedBuilds :build="build" :inv="inv" />
+      <BuildNotes :build="build" @update="updateBuild" />
+      <BuildUrls :build="build" @update="updateBuild" />
+      <LinkedBuilds :build="build" :inv="inv" @update="updateBuild" />
     </div>
   </div>
 </template>
