@@ -16,6 +16,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   update: [changes: Partial<Build>];
   delete: [];
+  uploadScreenshots: [files: File[]];
+  deleteScreenshot: [screenshot: string];
 }>();
 
 const isOpen = ref(false);
@@ -52,7 +54,11 @@ const deleteBuild = () => {
         </button>
       </div>
       <TierSelection :build="build" @update="updateBuild" />
-      <Screenshots :build="build" />
+      <Screenshots
+        :build="build"
+        @upload="(files) => emit('uploadScreenshots', files)"
+        @delete="(screenshot) => emit('deleteScreenshot', screenshot)"
+      />
       <BuildNotes :build="build" @update="updateBuild" />
       <BuildUrls :build="build" @update="updateBuild" />
       <LinkedBuilds :build="build" :inv="inv" @update="updateBuild" />

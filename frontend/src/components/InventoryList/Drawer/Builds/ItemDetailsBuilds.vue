@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { Build, Item } from "@/types/Inventory";
+import type { Build, Item, ItemInvInfo } from "@/types/Inventory";
 import { api } from "@/util/api";
+import { onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 import BuildCard from "./BuildCard/BuildCard.vue";
 
 const props = defineProps<{
@@ -43,6 +44,53 @@ const updateBuild = (buildId: string, changes: Partial<Build>) =>
 
 const deleteBuild = (buildId: string) =>
   saveBuilds(props.item.inv.builds.filter((b) => b.id !== buildId));
+
+const uploadScreenshots = async (buildId: string, files: File[]) => {
+  const item = props.item;
+
+  for (const file of files) {
+    const data = await api<{ entry: ItemInvInfo }>(
+      `/api/inventory/${item.key}/builds/${buildId}/screenshots`,
+      { body: file, method: "POST" },
+    );
+
+    item.inv.builds = data.entry.builds;
+  }
+};
+
+const deleteScreenshot = async (buildId: string, screenshot: string) => {
+  const item = props.item;
+
+  const data = await api<{ entry: ItemInvInfo }>(
+    `/api/inventory/${item.key}/builds/${buildId}/screenshots/${screenshot}`,
+    { method: "DELETE" },
+  );
+
+  item.inv.builds = data.entry.builds;
+};
+
+// pasted screenshots go to the build that was clicked last
+const activeBuildId = ref<string | null>(null);
+const buildList = useTemplateRef<HTMLDivElement>("buildList");
+
+const pasteScreenshots = (e: ClipboardEvent) => {
+  if (!buildList.value?.checkVisibility()) return;
+
+  const files = [...(e.clipboardData?.files ?? [])].filter((f) =>
+    f.type.startsWith("image/"),
+  );
+  const builds = props.item.inv.builds;
+  const build =
+    builds.find((b) => b.id === activeBuildId.value) ??
+    (builds.length === 1 ? builds[0] : undefined);
+  if (!files.length || !build) return;
+
+  e.preventDefault();
+  uploadScreenshots(build.id, files);
+};
+
+onMounted(() => document.addEventListener("paste", pasteScreenshots));
+onUnmounted(() => document.removeEventListener("paste", pasteScreenshots));
 </script>
 
 <template>
@@ -61,7 +109,7 @@ const deleteBuild = (buildId: string) =>
   <div v-if="item.inv.builds.length === 0">
     <span class="text-muted">No builds yet</span>
   </div>
-  <div v-else class="flex flex-col gap-2">
+  <div v-else ref="buildList" class="flex flex-col gap-2">
     <BuildCard
       v-for="build in item.inv.builds"
       :key="build.id"
@@ -69,6 +117,11 @@ const deleteBuild = (buildId: string) =>
       :inv="inv"
       @update="(changes) => updateBuild(build.id, changes)"
       @delete="() => deleteBuild(build.id)"
+      @upload-screenshots="(files) => uploadScreenshots(build.id, files)"
+      @delete-screenshot="
+        (screenshot) => deleteScreenshot(build.id, screenshot)
+      "
+      @pointerdown="activeBuildId = build.id"
     />
   </div>
 </template>
