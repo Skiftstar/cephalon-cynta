@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"warframe-backend/routes"
+	"warframe-backend/service"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -26,6 +27,8 @@ func main() {
 	r.Get("/img/{file}", routes.GetImage)
 	r.Get("/uploads/{item}/{file}", routes.GetUpload)
 	r.Get("/api/refresh", routes.GetWfDataRefresh)
+
+	service.RefreshDataFromApi(false)
 
 	addr := "127.0.0.1:8080"
 	log.Printf("Warframe inventory running on http://%s", addr)

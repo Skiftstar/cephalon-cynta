@@ -113,16 +113,14 @@ its requests to port 8080.
 
 ### First start
 
-1. **Item data** comes from [WFCD/warframe-items](https://github.com/WFCD/warframe-items). The frontend has no
-   refresh button yet, so start the download by hand while the backend is running:
+1. **Item data** comes from [WFCD/warframe-items](https://github.com/WFCD/warframe-items). The backend
+   downloads it in the background on every start, so on the first start wait for it to finish and then reload
+   the page. It writes `data/items.json` and the item pictures in `data/img/`, and only fetches missing pictures.
 
    ```sh
-   curl -X POST http://localhost:8080/api/refresh   # start the download
    curl http://localhost:8080/api/refresh           # check the progress
+   curl -X POST http://localhost:8080/api/refresh   # update again without a restart
    ```
-
-   This writes `data/items.json` and the item pictures in `data/img/`. Run it again to update the data;
-   it only fetches missing pictures.
 
 2. **Your inventory** lives in `data/inventory.json`. Run `scanner.py` once to create it, see [Usage](#usage).
    The website needs this file, and changes can only be saved for items that are in it.
