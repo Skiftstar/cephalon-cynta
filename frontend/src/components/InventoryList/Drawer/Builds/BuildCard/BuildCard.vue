@@ -8,18 +8,25 @@ import BuildNotes from "./Components/BuildNotes.vue";
 import BuildUrls from "./Components/BuildUrls.vue";
 import LinkedBuilds from "./Components/LinkedBuilds.vue";
 
-defineProps<{
+const props = defineProps<{
   build: Build;
   inv: Item[];
 }>();
 
 const emit = defineEmits<{
   update: [changes: Partial<Build>];
+  delete: [];
 }>();
 
 const isOpen = ref(false);
 
 const updateBuild = (changes: Partial<Build>) => emit("update", changes);
+
+const deleteBuild = () => {
+  if (!confirm(`Delete build "${props.build.name}"?`)) return;
+
+  emit("delete");
+};
 </script>
 
 <template>
@@ -39,6 +46,7 @@ const updateBuild = (changes: Partial<Build>) => emit("update", changes);
         <button
           class="hover:bg-abyss-bg cursor-pointer border border-gray-700
             bg-black px-2 hover:text-red-500"
+          @click="deleteBuild"
         >
           Delete build
         </button>

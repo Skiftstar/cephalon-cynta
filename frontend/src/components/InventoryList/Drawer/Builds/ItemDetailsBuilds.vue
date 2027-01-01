@@ -40,6 +40,9 @@ const updateBuild = (buildId: string, changes: Partial<Build>) =>
       b.id === buildId ? { ...b, ...changes } : b,
     ),
   );
+
+const deleteBuild = (buildId: string) =>
+  saveBuilds(props.item.inv.builds.filter((b) => b.id !== buildId));
 </script>
 
 <template>
@@ -65,6 +68,7 @@ const updateBuild = (buildId: string, changes: Partial<Build>) =>
       :build="build"
       :inv="inv"
       @update="(changes) => updateBuild(build.id, changes)"
+      @delete="() => deleteBuild(build.id)"
     />
   </div>
 </template>
