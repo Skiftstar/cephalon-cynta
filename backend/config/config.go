@@ -4,7 +4,6 @@ package config
 const MAX_UPLOAD = 20 << 20
 
 const DATA_ROOT = "../data"
-const WEB_ROOT = "../web"
 
 var IMAGE_TYPES = map[string]string{
 	"image/png":  ".png",

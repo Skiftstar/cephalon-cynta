@@ -3,9 +3,6 @@ package main
 import (
 	"log"
 	"net/http"
-	"strings"
-
-	"warframe-backend/config"
 
 	"warframe-backend/routes"
 
@@ -30,22 +27,7 @@ func main() {
 	r.Get("/uploads/{item}/{file}", routes.GetUpload)
 	r.Get("/api/refresh", routes.GetWfDataRefresh)
 
-	// the webpage
-	r.Handle("/*", webFiles())
-
 	addr := "127.0.0.1:8080"
 	log.Printf("Warframe inventory running on http://%s", addr)
 	log.Fatal(http.ListenAndServe(addr, r))
-}
-
-// handle files from /web
-func webFiles() http.Handler {
-	files := http.FileServer(http.Dir(config.WEB_ROOT))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		p := r.URL.Path
-		if p == "/" || strings.HasSuffix(p, ".html") || strings.HasSuffix(p, ".js") || strings.HasSuffix(p, ".css") {
-			w.Header().Set("Cache-Control", "no-cache")
-		}
-		files.ServeHTTP(w, r)
-	})
 }

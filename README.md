@@ -77,7 +77,7 @@ The two scanners below also need `data/items.json`, see [First start](#first-sta
 Writes `output/prime_parts.json` (part name → count; tiles without a count badge count as 1). `-v` prints
 every tile, `--debug` saves annotated pages, `--from-images` parses saved screenshots.
 
-Only the [old frontend](#old-frontend) shows these results so far. Click its **Arsenal** title (top left) to
+Only the [old website](#old-website) shows these results so far. Click its **Arsenal** title (top left) to
 switch to **Prime Sets**: complete sets, partial sets with missing parts, spare parts and their ducat value.
 Reload the page after a new scan.
 
@@ -137,10 +137,10 @@ its requests to port 8080.
   Screenshots (up to 20 MB) can be picked as files or pasted into the build you clicked last. They are stored in
   `data/uploads/`.
 
-### Old frontend
+### Old website
 
-The previous frontend, written by Claude, is in `old/web/`. The new one only covers the arsenal so far, while the
-old one also has:
+The previous website, with a Python backend and a frontend both written by Claude, is on the
+`old-frontend-backend-ai` branch. The new one only covers the arsenal so far, while the old one also has:
 
 - **Prime Sets**, based on the prime parts scan
 - search by drop location and material
@@ -148,6 +148,11 @@ old one also has:
 - a **Refresh data** button
 - a grid/list switch and color themes
 
-To use it, set `WEB_ROOT` in `backend/config/config.go` to `"../old/web"`, restart the backend and open
-http://localhost:8080. Both frontends use the same data. Its **Import scan** button doesn't work, but it isn't
-needed anymore because the scanner updates the inventory itself.
+To use it, switch to that branch and start it with `./run.sh`; it then runs on http://127.0.0.1:8765:
+
+```sh
+git switch old-frontend-backend-ai
+./run.sh
+```
+
+Both versions use the same files in `data/`, so don't run them at the same time.
