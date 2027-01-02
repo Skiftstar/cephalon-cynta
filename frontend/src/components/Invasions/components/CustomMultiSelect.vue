@@ -63,10 +63,11 @@ const removeItem = (itemToRemove: string) => {
       <div
         v-for="item in selectedItems"
         :key="item"
+        @click="removeItem(item)"
         class="bg-Infested hover:bg-Grineer flex h-9.5 cursor-pointer
           items-center rounded px-2 py-1 whitespace-nowrap"
       >
-        <span @click="removeItem(item)">{{ item }}</span>
+        <span>{{ item }}</span>
       </div>
     </div>
 
