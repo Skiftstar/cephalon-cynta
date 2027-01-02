@@ -5,6 +5,11 @@ config.json
 __pycache__/
 data/
 .VSCodeCounter/
+
+# Original screenshots, only the cropped ones in assets/showcase are used
+/assets/*
+!/assets/showcase/
+
 node_modules/
 *.env
 dist/

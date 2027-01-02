@@ -21,6 +21,32 @@ This Repo gives you a few tools:
 
 Years ago I made something similiar as a discord bot, you can still find it in the `discord-bot` branch, but I felt like I needed something more easy to use for myself, so I made this instead.
 
+# Showcase
+
+### Arsenal
+
+All items with status, searchable and filterable by category, variant, wishlist and builds.
+
+![Arsenal page showing mastered Prime items in a grid](assets/showcase/arsenal.png)
+
+Sortable by wishlist priority:
+
+![Arsenal page showing unfinished and not owned items, sorted by wishlist priority](assets/showcase/wishlist.png)
+
+### Item details and builds
+
+|                            Status, components and where they drop                            |                             Builds with tiers and screenshots                              |
+| :------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------: |
+| ![Details of Citrine Prime with its components and relics](assets/showcase/item-details.png) | ![Acceltra Prime build with screenshots of the mods and Riven](assets/showcase/builds.png) |
+
+### Invasions
+
+Currently active invasions with their rewards. You can also set up notifications for items you need.
+
+I made this as a separate project a while ago ( https://github.com/Skiftstar/warframe-invasion-notifier ) and just ported it over to this one, seemed to fit in decently.
+
+![Invasions page showing active invasions and their progress](assets/showcase/invasions.png)
+
 # Rest of Readme by AI
 
 Explanation of how to set up the scanners and the website is by Claude.
@@ -138,7 +164,7 @@ its requests to port 8080.
 ### Old website
 
 The previous website, with a Python backend and a frontend both written by Claude, is on the
-`old-frontend-backend-ai` branch. The new one only covers the arsenal so far, while the old one also has:
+`old-frontend-backend-ai` branch. The new one covers the arsenal and invasions so far, while the old one also has:
 
 - **Prime Sets**, based on the prime parts scan
 - search by drop location and material
