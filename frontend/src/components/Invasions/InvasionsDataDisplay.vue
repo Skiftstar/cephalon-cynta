@@ -3,40 +3,26 @@ import Popup from "./components/Popup.vue";
 import IconBell from "@/components/icons/IconBell.vue";
 import IconBellRing from "@/components/icons/IconBellRing.vue";
 import type { InvasionInfo } from "@/util/invasionApi";
-import { checkForAndSendInvasionNotifs } from "@/util/invasionUtil";
-import { ref, watch } from "vue";
+import { ref } from "vue";
 import InvasionNotificationManager from "./components/InvasionNotificationManager.vue";
 import RefreshButton from "./components/RefreshButton.vue";
 import SingleInvasionDisplay from "./components/SingleInvasionDisplay.vue";
 
-const props = defineProps<{
+defineProps<{
   errorCode: number | undefined;
   invasionInfos: InvasionInfo[];
   timerMinutes: number;
   timerSeconds: number;
   isRefreshing: boolean;
+  notificationFilters: string[];
 }>();
 
 const emit = defineEmits<{
   refresh: [];
+  filtersChange: [filters: string[]];
 }>();
 
 const isModalOpen = ref(false);
-const selectedNotificationFilters = ref<string[]>(
-  JSON.parse(localStorage.getItem("cynta_invasion_filters") || "[]"),
-);
-
-watch(
-  () => props.invasionInfos,
-  (infos) =>
-    checkForAndSendInvasionNotifs(infos, selectedNotificationFilters.value),
-  { immediate: true },
-);
-
-const handleSelectionChange = (vals: string[]) => {
-  selectedNotificationFilters.value = vals;
-  localStorage.setItem("cynta_invasion_filters", JSON.stringify(vals));
-};
 </script>
 
 <template>
@@ -47,8 +33,8 @@ const handleSelectionChange = (vals: string[]) => {
       @close="isModalOpen = false"
     >
       <InvasionNotificationManager
-        :selected-filters="selectedNotificationFilters"
-        @selection-change="handleSelectionChange"
+        :selected-filters="notificationFilters"
+        @selection-change="(filters) => emit('filtersChange', filters)"
       />
     </Popup>
     <div class="flex flex-1 flex-col gap-2 p-5">
@@ -56,7 +42,7 @@ const handleSelectionChange = (vals: string[]) => {
       <div class="flex items-center gap-1 text-2xl font-bold">
         <div>Invasions</div>
         <IconBell
-          v-if="selectedNotificationFilters.length === 0"
+          v-if="notificationFilters.length === 0"
           class="size-5 cursor-pointer"
           @click="isModalOpen = true"
         />

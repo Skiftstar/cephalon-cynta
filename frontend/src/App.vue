@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { RouterView } from "vue-router";
+import { useInvasionPolling } from "./composables/useInvasions";
 import { api } from "./util/api";
 import Header from "./components/Header/Header.vue";
 import type { Item } from "./types/Inventory";
@@ -10,6 +11,8 @@ const inv = ref<Item[] | null>(null);
 const meta = ref<Metadata | null>(null);
 const error = ref<string | null>(null);
 const loading = ref(true);
+
+useInvasionPolling();
 
 onMounted(async () => {
   try {
