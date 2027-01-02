@@ -12,6 +12,11 @@ const router = createRouter({
       name: "Arsenal",
       component: () => import("../views/InventoryView.vue"),
     },
+    {
+      path: "/invasions",
+      name: "Invasions",
+      component: () => import("../views/InvasionsView.vue"),
+    },
   ],
 });
 

@@ -42,7 +42,7 @@ const highestTier = computed(() =>
       draggable="false"
     />
     <button
-      class="enabled:hover:text-highlight truncate text-[14px]
+      class="enabled:hover:text-highlight truncate text-sm
         enabled:cursor-pointer"
       :disabled="!item"
       @click="item && selectItem?.(item)"

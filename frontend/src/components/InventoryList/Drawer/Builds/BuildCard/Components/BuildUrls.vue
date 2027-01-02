@@ -31,8 +31,7 @@ const addLink = () => {
         :href="link.url"
         target="_blank"
         rel="noopener"
-        class="text-highlight self-start text-[14px] underline
-          underline-offset-2"
+        class="text-highlight self-start text-sm underline underline-offset-2"
       >
         {{ link.label || link.url }} ↗
       </a>

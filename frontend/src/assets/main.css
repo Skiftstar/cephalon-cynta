@@ -4,6 +4,7 @@
 @source inline("bg-{done,not_owned,unknown,unfinished}");
 @source inline("text-{sp,icebind,levelcap}");
 @source inline("text-{common,uncommon,rare,legendary}");
+@source inline("bg-{Grineer,Corpus,Infested}");
 
 @theme {
   --color-abyss-bg: #0d121a;
@@ -35,4 +36,44 @@
   --color-rare: #e3b341;
   --color-legendary: #c59bff;
   --color-vaulted: #b07de0;
+
+  --color-invasion-accent: #194c6c;
+  --color-Grineer: #852d23;
+  --color-Corpus: #004d80;
+  --color-Infested: #00523d;
+
+  --animate-entry: entry 0.6s ease both;
+  --animate-fade-in: fadeIn 0.2s ease-out;
+  --animate-slide-up: slideUp 0.3s ease-out;
+
+  @keyframes entry {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
 }

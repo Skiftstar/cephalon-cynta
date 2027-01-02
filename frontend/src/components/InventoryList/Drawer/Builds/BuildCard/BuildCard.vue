@@ -36,7 +36,7 @@ const deleteBuild = () => {
     class="bg-abyss-bg flex flex-col divide-y divide-gray-700 border
       border-gray-700"
   >
-    <div class="cursor-pointer p-2 text-[14px]" @click="isOpen = !isOpen">
+    <div class="cursor-pointer p-2 text-sm" @click="isOpen = !isOpen">
       <span class="w-full font-bold select-none">{{
         `${isOpen ? "▾" : "▸"} ${build.name} `
       }}</span>
